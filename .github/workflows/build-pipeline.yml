@@ -561,6 +561,17 @@ jobs:
       id-token: write
 
     steps:
+      # Check out first: checkout empties the workspace, so anything downloaded before it is lost.
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        id: setup
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
       - name: Download Template
         id: download-template
         uses: actions/download-artifact@v8
@@ -595,16 +606,6 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
           DRY_RUN: ${{ needs.release.outputs.dry-run == 'true' && 'yes' || '' }}
         shell: bash
-
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@v7
-
-      - name: Setup .NET
-        id: setup
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
 
       - name: Publish API
         id: publish-api

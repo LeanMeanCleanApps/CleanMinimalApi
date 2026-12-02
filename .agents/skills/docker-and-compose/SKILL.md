@@ -46,7 +46,8 @@ Every port published on the developer's machine, by the compose file or by `laun
 2. Anything the app writes goes under `/app/data`, the only folder the app user can write to.
 3. Pin every image in compose to a version, and bump them with the monthly package update (`packages-and-dependencies`).
 4. Change base images through the `ARG`s at the top, not inside a `FROM`.
-5. Test locally with `docker compose up -d --build`, then hit `/health/ready` and the API reference.
+5. Keep the OS upgrade at the top of the `run` stage (`apk upgrade` on Alpine, `dnf upgrade` on the Lambda image). Base images lag behind OS security fixes, and the container scan fails on a HIGH finding that already has a fix.
+6. Test locally with `docker compose up -d --build`, then hit `/health/ready` and the API reference.
 
 ## Don't
 
