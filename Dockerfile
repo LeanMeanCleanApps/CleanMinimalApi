@@ -58,6 +58,11 @@ RUN dotnet publish ./src/**/Presentation.csproj --no-restore -c Release -v quiet
 
 # Runtime Image
 FROM ${BASE_IMAGE_REPO}/${BASE_IMAGE_RUNTIME}:${BASE_IMAGE_RUNTIME_TAG} AS run
+
+# Apply Alpine security fixes published since the base image was built, so the
+# container scan isn't waiting on the next base image release.
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=7310
 EXPOSE 7310
