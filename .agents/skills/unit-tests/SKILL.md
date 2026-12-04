@@ -46,7 +46,7 @@ public async Task Handle_ShouldReturnUpdatedReview_ReviewExists()
     var review = new Review(command.Id, command.Stars);
     var reviewsRepository = Substitute.For<IReviewsRepository>();
 
-    _ = reviewsRepository.UpdateReview(default, default, default).ReturnsForAnyArgs(review);
+    _ = reviewsRepository.UpdateReview(default, default, default, default).ReturnsForAnyArgs(review);
 
     var handler = new UpdateReviewHandler(reviewsRepository);
     using var tokenSource = new CancellationTokenSource();
@@ -58,7 +58,7 @@ public async Task Handle_ShouldReturnUpdatedReview_ReviewExists()
     // Assert
     result.ShouldBe(review);
 
-    _ = await reviewsRepository.Received(1).UpdateReview(command.Id, command.Stars, token);
+    _ = await reviewsRepository.Received(1).UpdateReview(command.Id, command.Stars, command.Text, token);
 }
 ```
 

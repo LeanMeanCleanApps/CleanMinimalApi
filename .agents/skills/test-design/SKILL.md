@@ -54,7 +54,7 @@ public async Task Handle_ShouldThrowException_ReviewDoesNotExist()
     // Arrange
     var command = new UpdateReviewCommand { Id = Guid.NewGuid(), Stars = 5 };
     var reviewsRepository = Substitute.For<IReviewsRepository>();
-    _ = reviewsRepository.UpdateReview(default, default, default).ReturnsForAnyArgs((Review?)null);
+    _ = reviewsRepository.UpdateReview(default, default, default, default).ReturnsForAnyArgs(Task.FromResult<Review?>(null));
     var handler = new UpdateReviewHandler(reviewsRepository);
     using var tokenSource = new CancellationTokenSource();
     var token = tokenSource.Token;

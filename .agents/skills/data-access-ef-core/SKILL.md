@@ -31,7 +31,7 @@ One repository, `EntityFrameworkMovieReviewsRepository` in `src/Infrastructure/D
 
 ```csharp
 // src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs
-public async Task<ApplicationReview?> UpdateReview(Guid id, int stars, CancellationToken cancellationToken)
+public async Task<ApplicationReview?> UpdateReview(Guid id, int stars, string? text, CancellationToken cancellationToken)
 {
     var now = this.timeProvider.GetUtcNow().UtcDateTime;
 
@@ -41,6 +41,7 @@ public async Task<ApplicationReview?> UpdateReview(Guid id, int stars, Cancellat
         .ExecuteUpdateAsync(
             setters => setters
                 .SetProperty(r => r.Stars, stars)
+                .SetProperty(r => r.Text, r => text ?? r.Text)
                 .SetProperty(r => r.DateModified, now),
             cancellationToken);
 
