@@ -62,11 +62,13 @@ Write the handoff as you stop, not from memory later, and never tick an item you
 
 ## When you stop and ask
 
-- A change to `src/Application` or `src/Infrastructure`, or their tests. In the template repository those layers are shared by five templates, so the change has to travel to all of them.
 - A new package, or a major version upgrade.
 - A change to a public route, response shape, schema or anything else a client depends on.
 - Anything touching packaging, the pipeline or releases.
 - Anything no skill covers. Say so, and offer to write the missing skill as part of the change (`writing-a-skill`).
+<!--#if (false) -->
+- A change to `src/Application` or `src/Infrastructure`, or their tests. In the template repository those layers are shared by five templates, so the change has to travel to all of them.
+<!--#endif -->
 
 ## How you disagree
 
