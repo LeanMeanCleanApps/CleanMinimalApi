@@ -15,7 +15,7 @@ The five templates share everything except the Presentation layer. A shared chan
 | --- | --- |
 | `src/Application`, `src/Infrastructure` | `src/Presentation` |
 | `tests/Application.Tests.Unit`, `tests/Infrastructure.Tests.Integration` | `tests/Presentation.Tests.*` |
-| `.agents/agents/jacques.md` and every skill whose `scope` is `shared`, `repository` or `maintainer` | Skills whose `scope` is `presentation` |
+| Every skill whose `scope` is `shared`, `repository` or `maintainer` | Skills whose `scope` is `presentation` |
 | `AGENTS.md`, except the Presentation rows and the presentation skills | Those rows |
 | `.github/workflows`, `.github/actions`, community files, `Directory.Build.props`, `.editorconfig` | `.template.config/`, `README.md`, `NUGET.md` |
 
@@ -41,7 +41,7 @@ The five templates share everything except the Presentation layer. A shared chan
      | xargs sed -i "s/CleanMinimalApi/$NAME/g"
    ```
 
-3. Copy the shared skills and the persona the same way, then edit the Presentation rows of `AGENTS.md` by hand. A new `repository` or `maintainer` skill also goes in the `RepositorySkills` list in `template/template.csproj`, so it stays out of the package.
+3. Copy the shared skills the same way, then edit the Presentation rows of `AGENTS.md` by hand. A new `repository` or `maintainer` skill also goes in the `RepositorySkills` list in `template/template.csproj`, so it stays out of the package.
    A presentation skill with the same name in every template (`expose-a-use-case`, `json-serialization`, `presentation-integration-tests`) is written for each template's own code, never copied.
 4. Prove they match with the commands under Check. There should be no differences.
 5. Build and test every template. Open the pull requests with the same title and description.
