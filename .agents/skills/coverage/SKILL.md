@@ -11,6 +11,8 @@ metadata:
 
 Total line coverage across every test project, merged into one report, must be at least 95%. The pipeline fails below that, and nobody lowers the number. Coverage comes from Coverlet (`coverlet.msbuild`).
 
+The gate is checked on the merged report, against `COVERAGE_THRESHOLD` in the workflow. Coverlet's own `Threshold` setting isn't used, because it would judge each test project on a partly merged report.
+
 Excluded on purpose, and only these:
 
 | Excluded | How | Why |
