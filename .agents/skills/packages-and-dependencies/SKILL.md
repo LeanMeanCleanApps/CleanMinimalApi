@@ -17,8 +17,10 @@ Versions live in one file, `Directory.Packages.props`, and project files only na
 2. Check the licence. MIT, Apache 2.0 and BSD are fine. Anything that needs a paid licence for some users is out.
 3. Add `<PackageVersion Include="Name" Version="x.y.z" />` to `Directory.Packages.props`, in alphabetical order.
 4. Add `<PackageReference Include="Name" />` (no version) to the project that needs it. Analysers and build-only tools get `PrivateAssets` `all`.
-5. A package used by Application or Infrastructure is shared code; in the template repository it must be added to all five templates.
-6. Build and test. The pipeline's dependency review fails on known vulnerabilities and disallowed licences.
+5. Build and test. The pipeline's dependency review fails on known vulnerabilities and disallowed licences.
+<!--#if (false) -->
+6. A package used by Application or Infrastructure is shared code; in the template repository it must be added to all five templates.
+<!--#endif -->
 
 ## Don't
 
