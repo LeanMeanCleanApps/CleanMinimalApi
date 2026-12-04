@@ -1,7 +1,6 @@
 namespace CleanMinimalApi.Presentation.Extensions;
 
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Application;
 using Application.Common.Telemetry;
 using Application.Versions.Entities;
@@ -35,7 +34,8 @@ public static class WebApplicationBuilderExtensions
         #region Telemetry
 
         var assembly = typeof(WebApplicationBuilderExtensions).Assembly;
-        var telemetry = TelemetrySettings.FromConfiguration(builder.Configuration, builder.Environment.EnvironmentName, assembly);
+        var version = VersionInfo.FromAssembly(assembly);
+        var telemetry = TelemetrySettings.FromConfiguration(builder.Configuration, builder.Environment.EnvironmentName, version);
 
         var openTelemetry = builder.Services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddAttributes(telemetry.ResourceAttributes))
@@ -79,10 +79,10 @@ public static class WebApplicationBuilderExtensions
             _ = loggerConfiguration.ReadFrom.Configuration(configuration)
                 .Enrich.WithProperty(
                     "AssemblyVersion",
-                    assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version)
+                    version.FileVersion)
                 .Enrich.WithProperty(
                     "AssemblyInformationalVersion",
-                    assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+                    version.InformationalVersion);
 
             // Logs leave over OTLP too, carrying the trace and span IDs of whatever was running when they were written.
             if (telemetry.Enabled)
@@ -164,7 +164,7 @@ public static class WebApplicationBuilderExtensions
         _ = builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
         _ = builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("MovieReviews"));
         _ = builder.Services.AddApplication();
-        _ = builder.Services.AddSingleton(VersionInfo.FromAssembly(typeof(WebApplicationBuilderExtensions).Assembly));
+        _ = builder.Services.AddSingleton(version);
         _ = builder.Services.AddHealthChecks().AddInfrastructureHealthChecks("ready");
 
         #endregion Project Dependencies

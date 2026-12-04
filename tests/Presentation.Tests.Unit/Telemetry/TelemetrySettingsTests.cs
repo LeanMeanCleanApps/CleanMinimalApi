@@ -1,7 +1,6 @@
 namespace CleanMinimalApi.Presentation.Tests.Unit.Telemetry;
 
-using System.Reflection;
-using System.Reflection.Emit;
+using Application.Versions.Entities;
 using Microsoft.Extensions.Configuration;
 using Presentation.Telemetry;
 using Shouldly;
@@ -14,15 +13,15 @@ public class TelemetrySettingsTests
     {
         // Arrange
         var configuration = new ConfigurationBuilder().Build();
-        var assembly = typeof(TelemetrySettingsTests).Assembly;
+        var version = new VersionInfo { FileVersion = "1.2.3.0", InformationalVersion = "1.2.3+e30eba8" };
 
         // Act
-        var result = TelemetrySettings.FromConfiguration(configuration, "local", assembly);
+        var result = TelemetrySettings.FromConfiguration(configuration, "local", version);
 
         // Assert
         result.Enabled.ShouldBeFalse();
         result.ServiceName.ShouldBe(TelemetrySettings.DefaultServiceName);
-        result.ServiceVersion.ShouldBe(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+        result.ServiceVersion.ShouldBe("1.2.3+e30eba8");
         result.EnvironmentName.ShouldBe("local");
     }
 
@@ -39,25 +38,25 @@ public class TelemetrySettingsTests
             .Build();
 
         // Act
-        var result = TelemetrySettings.FromConfiguration(configuration, "docker", typeof(TelemetrySettingsTests).Assembly);
+        var result = TelemetrySettings.FromConfiguration(configuration, "docker", new VersionInfo { FileVersion = "1.2.3.0", InformationalVersion = "1.2.3" });
 
         // Assert
         result.Enabled.ShouldBeTrue();
         result.OtlpEndpoint.ShouldBe("http://aspire-dashboard:18889");
         result.ResourceAttributes["service.name"].ShouldBe("movie-reviews");
-        result.ResourceAttributes["service.version"].ShouldBe(result.ServiceVersion);
+        result.ResourceAttributes["service.version"].ShouldBe("1.2.3");
         result.ResourceAttributes["deployment.environment.name"].ShouldBe("docker");
     }
 
     [Fact]
-    public void FromConfiguration_ShouldReturn_UnknownVersion_WhenAssemblyHasNone()
+    public void FromConfiguration_ShouldReturn_UnknownVersion_WhenVersionIsEmpty()
     {
         // Arrange
         var configuration = new ConfigurationBuilder().Build();
-        var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("NoVersion"), AssemblyBuilderAccess.Run);
+        var version = VersionInfo.FromAssembly(null);
 
         // Act
-        var result = TelemetrySettings.FromConfiguration(configuration, "local", assembly);
+        var result = TelemetrySettings.FromConfiguration(configuration, "local", version);
 
         // Assert
         result.ServiceVersion.ShouldBe("unknown");
