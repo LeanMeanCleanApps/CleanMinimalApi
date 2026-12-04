@@ -12,13 +12,21 @@ updates:
     directory: "/"
     patterns: ["*"]
     multi-ecosystem-group: "monthly-dependencies"
-    # The solution targets one .NET major, so these packages stay on it until the whole solution moves.
+    # The solution targets one .NET major, so these packages, and the ones that follow the .NET major, stay on it until the whole solution moves.
     ignore:
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.EntityFrameworkCore*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.TemplateEngine.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Serilog.AspNetCore"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Serilog.Extensions.Hosting"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Serilog.Settings.Configuration"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "docker-compose"
