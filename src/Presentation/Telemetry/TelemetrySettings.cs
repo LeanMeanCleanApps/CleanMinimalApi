@@ -19,7 +19,7 @@ public class TelemetrySettings
     /// <summary>The <c>service.version</c>: the informational version from <see cref="VersionInfo"/>, the same one the version endpoint returns.</summary>
     public required string ServiceVersion { get; init; }
 
-    /// <summary>The <c>deployment.environment.name</c>, such as <c>local</c> or <c>docker</c>.</summary>
+    /// <summary>The <c>deployment.environment.name</c>, such as <c>Development</c> or <c>docker</c>.</summary>
     public required string EnvironmentName { get; init; }
 
     /// <summary>Where the OTLP exporters send everything. Empty means nothing is exported.</summary>

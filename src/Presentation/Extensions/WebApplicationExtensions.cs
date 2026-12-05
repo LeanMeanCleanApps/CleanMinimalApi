@@ -29,8 +29,8 @@ public static class WebApplicationExtensions
 
         _ = app.UseSecurityHeaders();
 
-        // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
-        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))
+        // HSTS tells browsers to only use HTTPS from then on, so it's left off in Development.
+        if (!app.Environment.IsDevelopment())
         {
             _ = app.UseHsts();
         }

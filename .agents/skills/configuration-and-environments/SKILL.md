@@ -1,6 +1,6 @@
 ---
 name: configuration-and-environments
-description: How settings are layered with appsettings files and environment variables, what the local and docker environments are, and how to add a new setting. Use when adding configuration, a connection string or environment-specific behaviour.
+description: How settings are layered with appsettings files and environment variables, what the Development and docker environments are, and how to add a new setting. Use when adding configuration, a connection string or environment-specific behaviour.
 metadata:
   scope: shared
 ---
@@ -15,7 +15,7 @@ The Lambda template has no appsettings files or environments. Its startup builds
 
 | Environment | Set by | Used for |
 | --- | --- | --- |
-| `local` | `launchSettings.json` (`DOTNET_ENVIRONMENT=local`) | `dotnet run` on a developer machine: console logs, sample data on |
+| `Development` | `launchSettings.json` (`DOTNET_ENVIRONMENT=Development`) | `dotnet run` on a developer machine: console logs, sample data on |
 | `docker` | `docker-compose.yml` and the Dockerfile | `docker compose up`: telemetry over OTLP through the collector to the Aspire dashboard, database in `/app/data`, sample data on |
 | anything else | the host | Real deployments: base settings only, sample data off, HSTS on |
 
@@ -39,7 +39,7 @@ Settings that exist today:
 ## Don't
 
 - Put secrets, passwords or tokens in any `appsettings*.json` file. Use environment variables or user secrets.
-- Check `IsEnvironment("local")` for behaviour that should be a setting. Add a setting instead.
+- Check `IsDevelopment()` or `IsEnvironment("docker")` for behaviour that should be a setting. Add a setting instead.
 - Read `Environment.GetEnvironmentVariable` directly. Go through `IConfiguration`.
 
 ## Check

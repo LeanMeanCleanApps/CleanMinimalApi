@@ -16,13 +16,13 @@ public class TelemetrySettingsTests
         var version = new VersionInfo { FileVersion = "1.2.3.0", InformationalVersion = "1.2.3+e30eba8" };
 
         // Act
-        var result = TelemetrySettings.FromConfiguration(configuration, "local", version);
+        var result = TelemetrySettings.FromConfiguration(configuration, "Development", version);
 
         // Assert
         result.Enabled.ShouldBeFalse();
         result.ServiceName.ShouldBe(TelemetrySettings.DefaultServiceName);
         result.ServiceVersion.ShouldBe("1.2.3+e30eba8");
-        result.EnvironmentName.ShouldBe("local");
+        result.EnvironmentName.ShouldBe("Development");
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class TelemetrySettingsTests
         var version = VersionInfo.FromAssembly(null);
 
         // Act
-        var result = TelemetrySettings.FromConfiguration(configuration, "local", version);
+        var result = TelemetrySettings.FromConfiguration(configuration, "Development", version);
 
         // Assert
         result.ServiceVersion.ShouldBe("unknown");

@@ -8,7 +8,7 @@
       "launchUrl": "scalar",
       "applicationUrl": "https://localhost:7311;http://localhost:7310",
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "local"
+        "DOTNET_ENVIRONMENT": "Development"
       }
     }
   }
