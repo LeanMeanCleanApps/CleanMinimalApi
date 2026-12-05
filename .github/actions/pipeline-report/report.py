@@ -545,12 +545,7 @@ def command_summary(results: str) -> int:
             job_link("Test"),
             f"line coverage {format_percent(coverage.percent)} is below {format_percent(threshold())}" if coverage else "",
         ),
-        Stage(
-            "Static Analysis",
-            analysis,
-            (alerts_headline(codeql, "CodeQL", analysis == "success") + ("" if code or not pull_request else f"{SEPARATOR}workflows only, as no code changed")) if analysis in ("success", "failure") else "didn't run",
-            security + urllib.parse.quote(" tool:CodeQL"),
-        ),
+        Stage("Static Analysis", analysis, alerts_headline(codeql, "CodeQL", analysis == "success") if analysis in ("success", "failure") else "didn't run", security + urllib.parse.quote(" tool:CodeQL")),
         Stage(
             "Dependency Review",
             stage_result(needs, "dependencies") if pull_request else "n/a",

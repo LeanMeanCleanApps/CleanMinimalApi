@@ -27,10 +27,10 @@ A first job, Changes, sorts the files a pull request or push touched with `dorny
 | A change that touches | Runs |
 | --- | --- |
 | Anything not listed below: `src/`, `tests/`, the build files, `Dockerfile`, `.template.config/`, `.github/workflows/`, `.github/actions/` | Everything |
-| Only package content: `.agents/`, `AGENTS.md`, `CLAUDE.md`, `template/`, `docs/`, `NUGET.md`, `LICENSE.md`, `icon.png` | Build packs the template, Test verifies it, and Static Analysis scans the workflows |
-| Only repository documents: `README.md`, the community files, the issue forms and the settings files in `.github/` | Static Analysis scans the workflows |
+| Only package content: `.agents/`, `AGENTS.md`, `CLAUDE.md`, `template/`, `docs/`, `NUGET.md`, `LICENSE.md`, `icon.png` | Build packs the template, Test verifies it, and Static Analysis |
+| Only repository documents: `README.md`, the community files, the issue forms and the settings files in `.github/` | Static Analysis |
 
-The Summary always runs, and shows a job the change didn't need as not run. A skipped job counts as passed for its required check. Scheduled and manual runs run everything. Static Analysis scans the workflows on every run, so the code scanning rule on `main` always has CodeQL results for the commit. The two lists in the Changes job name what's safe to skip, so a file nobody listed counts as code.
+The Summary always runs, and shows a job the change didn't need as not run. A skipped job counts as passed for its required check. Scheduled and manual runs run everything. Static Analysis scans the workflows and the C# on every run, because the code scanning rule on `main` expects CodeQL results for both and fails a pull request that skipped either. The two lists in the Changes job name what's safe to skip, so a file nobody listed counts as code.
 
 Actions from GitHub (`actions/*` and `github/*`) are referenced by their major version tag. Actions from anyone else are pinned to a commit SHA with the version in a comment beside it, because the CodeQL scan of the workflows reports an unpinned third-party action. Dependabot keeps both up to date.
 

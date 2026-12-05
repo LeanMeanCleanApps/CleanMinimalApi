@@ -68,7 +68,7 @@ Agents are welcome here, as long as a person stays in charge. [AGENTS.md](AGENTS
 
 1. Open the pull request against `main` and fill in the template.
 1. Link the issue it resolves, for example `Closes #123`.
-1. Every check must pass: Build, Test, Static Analysis, Dependency Review, Container Scan and Summary. The Summary comment on your pull request says which one is unhappy and links to the details.
+1. Every check must pass: Build, Test, Static Analysis, Dependency Review, Container Scan and Summary. The Summary comment on your pull request says which one is unhappy and links to the details. The pipeline only runs the checks your change needs, so a fix to this page skips the build and the tests. A check it skipped shows as not run in the Summary and counts as passed.
 1. The maintainer reviews every pull request and squash-merges it once it's green. That's not a lack of trust, it's just how the lights stay on. If a review takes a while, a polite nudge is fine. [Governance](https://github.com/LeanMeanCleanApps/.github/blob/main/GOVERNANCE.md) says how decisions get made, and what's in scope.
 
 ## Getting help
