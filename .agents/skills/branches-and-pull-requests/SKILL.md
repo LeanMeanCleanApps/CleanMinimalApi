@@ -31,7 +31,7 @@ Changed files add labels too: `.github/**`, `Dockerfile` or `docker-compose.yml`
 2. Write commit messages as a sentence about the change, in the imperative: "Validate the star rating on update".
 3. Open the pull request and fill in `.github/pull_request_template.md`: a two or three sentence summary, the linked issue (`Part of` or `Closes LeanMeanCleanApps/.github#<number>`), the type of change, and whether the shared layers are touched.
 4. If shared layers, skills or repository setup changed, say so; the same change has to go to all five templates (`family-sync`).
-5. Wait for every required check (`ci-pipeline`). Fix failures with new commits; don't force-push over review comments.
+5. Wait for every required check (`ci-pipeline`). The pipeline only runs the jobs the change needs, and a job it skipped counts as passed. Fix failures with new commits; don't force-push over review comments.
 
 ## Don't
 

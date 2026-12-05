@@ -383,7 +383,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("**Ready to merge.** Every stage this change needs passed.", summary)
         for stage in ("Build", "Test", "Coverage", "Dependency Review", "Container Scan"):
             self.assertIn(f"| {stage} | ⚪ Not run | Not needed for this change |", summary)
-        self.assertIn("🟢 Passed | No open CodeQL alerts · Workflows only, as no code changed |", summary)
+        self.assertIn("🟢 Passed | No open CodeQL alerts |", summary)
         self.assertNotIn("Changes", summary)
 
     def test_summary_command_passes_when_only_package_content_changed(self):
