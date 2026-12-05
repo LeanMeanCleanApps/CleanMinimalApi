@@ -26,13 +26,14 @@ Versions are the build date and run number, `YYYY.MM.DD.<run>`, like `2026.12.01
 
 1. **Release Check** runs after Summary passes. It compares `HEAD` with the latest GitHub release tag, ignoring `.github/`. No changes means no release, unless `force` is set.
 2. **Publish** downloads the packed template and logs in to NuGet with trusted publishing (`NuGet/login`, no stored API key). It publishes the Presentation project to build an SPDX bill of materials, attests the package, pushes it to nuget.org and creates the GitHub release with the package, the SBOM and notes generated from the pull request labels (`branches-and-pull-requests`).
-3. A scheduled release opens its notes with "Monthly release for <month>". A manual one says "Out-of-cycle release".
+3. A scheduled release opens its notes with "Monthly release for <month>". A manual one says "Out-of-cycle release". Both end with a link to the upgrade guide on the docs site.
 
 ### Before the 1st
 
 1. Make sure everything meant for the month is merged and `main` is green.
 2. Rehearse: run **Build Pipeline** from the Actions page with `run: release` and `dry-run: true`. It runs Release Check and Publish, logs in to NuGet and builds the SBOM, but pushes, attests and releases nothing. Dry runs work from any branch.
 3. Read the run summary: Release Check says what it compared and whether it would publish.
+4. Write the month's upgrade notes. Every release's notes link to the upgrade guide on the docs site (`guides/upgrade/`), and that page has a section per release under **What changed in each release**: a few handwritten lines on what someone with an older solution should bring in and anything that needs care, such as a setting that changed name. Add the section for the coming release in a docs site pull request, merged before the 1st. A release with nothing worth porting still gets a line saying so.
 
 ### After the 1st
 
