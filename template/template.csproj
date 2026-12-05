@@ -50,4 +50,15 @@
     <None Include="../NUGET.md" Pack="true" PackagePath="docs/" />
   </ItemGroup>
 
+  <!-- Every generated solution records the template version that made it, for the upgrade guide. -->
+  <Target Name="StampTemplateVersion" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <TemplateStamp>$(IntermediateOutputPath).lmca.json</TemplateStamp>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(TemplateStamp)" Lines="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../.lmca.json').Replace('0.0.0-local', '$(PackageVersion)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(TemplateStamp)" Pack="true" PackagePath="content/" />
+    </ItemGroup>
+  </Target>
+
 </Project>

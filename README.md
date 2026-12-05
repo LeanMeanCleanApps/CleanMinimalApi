@@ -111,6 +111,8 @@ A new version lands on the 1st of each month, as long as something changed, with
 dotnet new update
 ```
 
+That updates the template, not the solution you already made with it. `dotnet new` hands over a solution and never looks back. The [upgrade guide](https://leanmeanclean.dev/minimalapi/guides/upgrade/) shows exactly what changed between your release and the latest, and lets git merge it in around your own changes.
+
 ## The family
 
 | Template | Presentation |

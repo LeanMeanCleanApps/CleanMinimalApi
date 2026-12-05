@@ -239,17 +239,19 @@ jobs:
             test ! -e "$1/icon.png"
             test -f "$1/README.md"
             test -f "$1/.github/workflows/ci.yml"
+            jq -e --arg version "$VERSION" --arg name "$1" '.version == $version and .options.name == $name' "$1/.lmca.json"
             dotnet format "$1" --verify-no-changes
             dotnet test "$1" --configuration Release
           }
 
           verify Template.Verification
-          VARIANTS="the generated solution carries nothing of the template, passes its format check, builds and passes its tests"
+          VARIANTS="the generated solution carries nothing of the template, records the release and options that made it, passes its format check, builds and passes its tests"
 
           # Templates with an auth option are verified a second time with it on, and --include-auth without
           # --authority has to stop before anything is written (exit code 102, a missing mandatory option).
           if jq -e '.symbols.includeAuth' .template.config/template.json > /dev/null; then
             verify Template.Authentication --include-auth --authority https://login.example.com --audience https://api.example.com
+            jq -e '.options.authentication.Authority == "https://login.example.com"' Template.Authentication/.lmca.json
             set +e
             dotnet new "$SHORT_NAME" --name Template.NoAuthority --output Template.NoAuthority --include-auth
             NO_AUTHORITY=$?
@@ -260,6 +262,8 @@ jobs:
 
           echo "### Template" >> "$GITHUB_STEP_SUMMARY"
           echo "The packed template installs, and $VARIANTS." >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
         shell: bash
 
   analysis:
@@ -593,6 +597,7 @@ jobs:
           else
             NOTES="Out-of-cycle release. The template is normally released on the 1st of each month with every change merged since the previous release."
           fi
+          NOTES="$NOTES Made a solution with an earlier release? The upgrade guide shows how to bring the changes in: https://leanmeanclean.dev/minimalapi/guides/upgrade/"
           echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
           {
             echo "### Publish${DRY_RUN:+ (dry run)}"
