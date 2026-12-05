@@ -73,6 +73,26 @@ public class DeploymentGuardTests
     }
 
     [Theory]
+    [InlineData("Production")]
+    [InlineData("docker")]
+    public void EnvironmentOtherThanDevelopment_WithDevelopmentTokens_ShouldNotStart(string environment)
+    {
+        // Arrange
+        using var application = new MinimalApiApplication(environment, new Dictionary<string, string?>
+        {
+            ["Authentication:Authority"] = "https://login.example.com",
+            ["Authentication:Schemes:Bearer:ValidIssuer"] = "dotnet-user-jwts"
+        });
+
+        // Act
+        var exception = Should.Throw<InvalidOperationException>(application.CreateClient);
+
+        // Assert
+        exception.Message.ShouldContain("development tokens");
+        exception.Message.ShouldContain($"'{environment}' environment");
+    }
+
+    [Theory]
     [InlineData("http://login.example.com")]
     [InlineData("login.example.com")]
     public void AnyEnvironment_WithAuthorityThatIsNotHttps_ShouldNotStart(string authority)

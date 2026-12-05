@@ -37,6 +37,14 @@ public static class DeploymentGuard
 #if includeAuth
         var authentication = AuthenticationSettings.FromConfiguration(configuration);
 
+        // dotnet user-jwts tokens replace the authority, so they're kept to the one environment they're made for.
+        if (authentication.UsesDevelopmentTokens && !environment.IsDevelopment())
+        {
+            throw new InvalidOperationException(
+                "Authentication:Schemes:Bearer:ValidIssuer is set, which switches the app to dotnet user-jwts development tokens. " +
+                $"They're only for the Development environment, so remove it from the '{environment.EnvironmentName}' environment's settings.");
+        }
+
         if (authentication.Enabled)
         {
             if (!string.IsNullOrWhiteSpace(authentication.Authority) &&
