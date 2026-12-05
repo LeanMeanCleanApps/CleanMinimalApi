@@ -32,6 +32,7 @@ cd WorksOnMyMachine.Movies
 | `--name` | `-n` | The folder's name | Names the solution and its root namespace |
 | `--authorName` | `-an` | `Stephen Walsh` | Puts your name on the assembly instead of ours |
 | `--include-auth` | | Off | Adds JWT bearer token authentication. Leave it out and the API has no auth code at all |
+| `--include-rate-limiting` | | Off | Adds the built-in rate limiter, a fixed window per client IP address, switched on by `RateLimiting:PermitLimit` |
 | `--authority` | `-iss` | Empty | Your OAuth authorization server. Required with `--include-auth` |
 | `--audience` | `-aud` | Empty | The audience tokens must be issued for, usually the API's own URL. Only used with `--include-auth` |
 | `--no-restore` | | Off | Skips the package restore that normally runs once the solution is created |
@@ -53,7 +54,7 @@ dotnet test
 
 Then open [Scalar](https://github.com/scalar/scalar) at <http://localhost:7310/scalar> to browse and try every endpoint.
 
-The API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then it asks for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all.
+On your machine the API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then it asks for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
 
 ## What's inside
 

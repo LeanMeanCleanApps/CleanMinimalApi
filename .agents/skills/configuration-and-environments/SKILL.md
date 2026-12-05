@@ -1,6 +1,6 @@
 ---
 name: configuration-and-environments
-description: How settings are layered with appsettings files and environment variables, what the local and docker environments are, and how to add a new setting. Use when adding configuration, a connection string or environment-specific behaviour.
+description: How settings are layered with appsettings files and environment variables, what the Development and docker environments are, and how to add a new setting. Use when adding configuration, a connection string or environment-specific behaviour.
 metadata:
   scope: shared
 ---
@@ -15,9 +15,9 @@ The Lambda template has no appsettings files or environments. Its startup builds
 
 | Environment | Set by | Used for |
 | --- | --- | --- |
-| `local` | `launchSettings.json` (`DOTNET_ENVIRONMENT=local`) | `dotnet run` on a developer machine: console logs, sample data on |
-| `docker` | `docker-compose.yml` and the Dockerfile | `docker compose up`: telemetry over OTLP through the collector to the Aspire dashboard, database in `/app/data`, sample data on |
-| anything else | the host | Real deployments: base settings only, sample data off, HSTS on |
+| `Development` | `launchSettings.json` (`DOTNET_ENVIRONMENT=Development`) | `dotnet run` on a developer machine: console logs, sample data on |
+| `docker` | `docker-compose.yml` | `docker compose up`: telemetry over OTLP through the collector to the Aspire dashboard, database in `/app/data`, sample data on |
+| anything else | the host, or `Production`, the image's default | Real deployments: base settings only, sample data off, HSTS on. The web templates refuse to start here without authentication unless `Authentication:AllowAnonymous` is true (`security-defaults`) |
 
 Settings that exist today:
 
@@ -26,6 +26,8 @@ Settings that exist today:
 | `ConnectionStrings:MovieReviews` | SQLite connection string. `Data Source=Name;Mode=Memory;Cache=Shared` keeps everything in memory. |
 | `Database:SeedSampleData` | Seed sample data into an empty database (`sample-data`). |
 | `Authentication:Authority`, `Authentication:Audience` | Only in a solution created with `--include-auth`: turn on token authentication (`optional-token-auth`). MCP also has `Authentication:Scopes`, published in its protected resource metadata. |
+| `Authentication:AllowAnonymous` | Web templates only: let a deployed environment run without authentication on purpose (`security-defaults`). Off by default. |
+| `RateLimiting:PermitLimit`, `RateLimiting:Window` | Web templates, only in a solution created with `--include-rate-limiting`: requests each client IP address may make in each window. `0`, the default, leaves the limiter off (`security-defaults`). |
 | `Serilog:*` | Logging (`serilog`). |
 
 ## Steps
@@ -39,7 +41,7 @@ Settings that exist today:
 ## Don't
 
 - Put secrets, passwords or tokens in any `appsettings*.json` file. Use environment variables or user secrets.
-- Check `IsEnvironment("local")` for behaviour that should be a setting. Add a setting instead.
+- Check `IsDevelopment()` or `IsEnvironment("docker")` for behaviour that should be a setting. Add a setting instead.
 - Read `Environment.GetEnvironmentVariable` directly. Go through `IConfiguration`.
 
 ## Check

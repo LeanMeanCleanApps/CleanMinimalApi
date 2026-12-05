@@ -31,6 +31,7 @@ cd WorksOnMyMachine.Movies
 | `--name`<br>`-n` | The folder's name | Names the solution and its root namespace |
 | `--authorName`<br>`-an` | `Stephen Walsh` | Puts your name on the assembly instead of ours |
 | `--include-auth` | Off | Adds JWT bearer token authentication. Leave it out and the API has no auth code at all |
+| `--include-rate-limiting` | Off | Adds the built-in rate limiter, a fixed window per client IP address, switched on by `RateLimiting:PermitLimit` |
 | `--authority`<br>`-iss` | Empty | Your OAuth authorization server. Required with `--include-auth` |
 | `--audience`<br>`-aud` | Empty | The audience tokens must be issued for, usually the API's own URL. Only used with `--include-auth` |
 | `--no-restore` | Off | Skips the package restore that normally runs once the solution is created |
@@ -79,7 +80,7 @@ Open [Scalar](https://github.com/scalar/scalar) at <http://localhost:7310/scalar
 
 No Docker? `dotnet run --project src/Presentation` works too. Every other way to run it, from plain `docker run` to stamping a version into the image, is in [docs/RUN.md](docs/RUN.md).
 
-The API is open unless you ask for authentication. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review endpoints ask for a JWT bearer token. The version endpoint asks for one too. Health checks, the OpenAPI document and Scalar stay open, and Scalar has a spot to paste your token. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/minimalapi/guides/secure-the-api/) has the details, including how to add it later.
+On your machine the API is open unless you ask for authentication. Deployed anywhere else without it, the API refuses to start until you set `Authentication:AllowAnonymous`, so nobody ships an open API by accident. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review endpoints ask for a JWT bearer token. The version endpoint asks for one too. Health checks, the OpenAPI document and Scalar stay open, and Scalar has a spot to paste your token. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/minimalapi/guides/secure-the-api/) has the details, including how to add it later.
 
 ## What's inside
 

@@ -40,4 +40,26 @@ public class AuthenticationSettingsTests
         result.Authority.ShouldBe("https://login.example.com");
         result.Audience.ShouldBe("https://api.example.com");
     }
+
+    [Fact]
+    public void FromConfiguration_ShouldReturn_EnabledSettings_WhenDevelopmentTokensAreSetUp_EvenWithAnAuthority()
+    {
+        // Arrange
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Authentication:Authority"] = "https://login.example.com",
+                ["Authentication:Schemes:Bearer:ValidIssuer"] = "dotnet-user-jwts"
+            })
+            .Build();
+
+        // Act
+        var result = AuthenticationSettings.FromConfiguration(configuration);
+
+        // Assert
+        result.Enabled.ShouldBeTrue();
+        result.UsesDevelopmentTokens.ShouldBeTrue();
+        result.HasAuthority.ShouldBeFalse();
+        result.DevelopmentTokenIssuer.ShouldBe("dotnet-user-jwts");
+    }
 }
