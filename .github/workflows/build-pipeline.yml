@@ -39,14 +39,75 @@ concurrency:
 # format check, build and tests. The scans need GitHub Advanced Security on a private repository,
 # and packing, verifying and publishing the template only matter here. Skipped jobs count as passed
 # for required checks, so a copy goes green with no setup. See the ci-for-your-solution skill.
+#
+# Here, a pull request or push runs only what its files need. Changes sorts them into three groups:
+#   - Repository documents and GitHub settings, which nothing in the pipeline reads: only Static
+#     Analysis of the workflows and the Summary run.
+#   - Package content, which ships in the template but can't change what compiles: the template is
+#     also packed and verified.
+#   - Everything else is code, and everything runs.
+# Scheduled and manual runs always run everything.
 env:
   COVERAGE_THRESHOLD: 95
   TEMPLATE_MAX_SIZE: 1048576
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      package: ${{ steps.filter.outputs.package }}
+
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+
+      - name: Filter
+        id: filter
+        # Skipped for a scheduled or manual run, and in a copy outside the organisation. That leaves
+        # both outputs empty, and every job reads anything but 'false' as "run".
+        if: ${{ github.repository_owner == 'LeanMeanCleanApps' && (github.event_name == 'pull_request' || github.event_name == 'push') }}
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          # A file counts when it matches '**' and none of the '!' lines under it.
+          predicate-quantifier: some-with-excludes
+          filters: |
+            # true when anything but a repository document changed
+            package: &package
+              - '**'
+              - '!README.md'
+              - '!ACCESSIBILITY.md'
+              - '!CODE_OF_CONDUCT.md'
+              - '!CONTRIBUTING.md'
+              - '!SECURITY.md'
+              - '!SUPPORT.md'
+              - '!.github/CODEOWNERS'
+              - '!.github/ISSUE_TEMPLATE/**'
+              - '!.github/*.md'
+              - '!.github/*.yml'
+            # true when anything but a repository document or package content changed
+            code:
+              - *package
+              - '!.agents/**'
+              - '!AGENTS.md'
+              - '!CLAUDE.md'
+              - '!LICENSE.md'
+              - '!NUGET.md'
+              - '!docs/**'
+              - '!icon.png'
+              - '!template/**'
+
   build:
     name: Build
     runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.package != 'false' }}
     permissions:
       contents: read
 
@@ -93,10 +154,12 @@ jobs:
 
       - name: Format
         id: format
+        if: ${{ needs.changes.outputs.code != 'false' }}
         run: dotnet format --verify-no-changes --verbosity diagnostic
 
       - name: Build
         id: build
+        if: ${{ needs.changes.outputs.code != 'false' }}
         run: |
           docker build . \
             --target run \
@@ -129,11 +192,12 @@ jobs:
 
       - name: Test Pipeline Report
         id: test-report
+        if: ${{ needs.changes.outputs.code != 'false' }}
         run: python3 -m unittest discover --start-directory .github/actions/pipeline-report --verbose
 
       - name: Upload Image
         id: upload-image
-        if: ${{ github.repository_owner == 'LeanMeanCleanApps' }}
+        if: ${{ github.repository_owner == 'LeanMeanCleanApps' && needs.changes.outputs.code != 'false' }}
         uses: actions/upload-artifact@v7
         with:
           name: image
@@ -152,7 +216,8 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    needs: build
+    needs: [changes, build]
+    if: ${{ needs.changes.outputs.package != 'false' }}
     permissions:
       contents: read
 
@@ -166,6 +231,7 @@ jobs:
 
       - name: Test
         id: test
+        if: ${{ needs.changes.outputs.code != 'false' }}
         run: |
           docker build . \
             --target results \
@@ -179,6 +245,7 @@ jobs:
 
       - name: Report
         id: report
+        if: ${{ needs.changes.outputs.code != 'false' }}
         uses: ./.github/actions/pipeline-report
         with:
           command: test
@@ -187,7 +254,7 @@ jobs:
 
       - name: Upload Results
         id: upload-results
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
         uses: actions/upload-artifact@v7
         with:
           name: test-results
@@ -269,8 +336,10 @@ jobs:
   analysis:
     name: Static Analysis
     runs-on: ubuntu-latest
-    needs: test
-    if: ${{ github.repository_owner == 'LeanMeanCleanApps' }}
+    needs: [changes, test]
+    # The job itself always runs, even when Test was skipped: its two required checks are only
+    # reported once the matrix has started. The steps do the skipping instead.
+    if: ${{ !cancelled() && !failure() && github.repository_owner == 'LeanMeanCleanApps' }}
     permissions:
       actions: read
       contents: read
@@ -281,13 +350,20 @@ jobs:
       matrix:
         language: ["actions", "csharp"]
 
+    env:
+      # Workflows are scanned on every run, so the code scanning rule always has CodeQL results for
+      # the commit. C# is scanned unless a pull request changed no code.
+      SCAN: ${{ matrix.language == 'actions' || github.event_name != 'pull_request' || needs.changes.outputs.code != 'false' }}
+
     steps:
       - name: Checkout
         id: checkout
+        if: ${{ env.SCAN == 'true' }}
         uses: actions/checkout@v7
 
       - name: Initialize
         id: initialize
+        if: ${{ env.SCAN == 'true' }}
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
@@ -296,6 +372,7 @@ jobs:
 
       - name: Analysis
         id: analysis
+        if: ${{ env.SCAN == 'true' }}
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
@@ -303,8 +380,8 @@ jobs:
   dependencies:
     name: Dependency Review
     runs-on: ubuntu-latest
-    needs: test
-    if: ${{ github.event_name == 'pull_request' && github.repository_owner == 'LeanMeanCleanApps' }}
+    needs: [changes, test]
+    if: ${{ github.event_name == 'pull_request' && github.repository_owner == 'LeanMeanCleanApps' && needs.changes.outputs.code != 'false' }}
     permissions:
       contents: read
       pull-requests: write
@@ -326,8 +403,8 @@ jobs:
   scan:
     name: Container Scan
     runs-on: ubuntu-latest
-    needs: [build, test]
-    if: ${{ github.repository_owner == 'LeanMeanCleanApps' }}
+    needs: [changes, build, test]
+    if: ${{ github.repository_owner == 'LeanMeanCleanApps' && needs.changes.outputs.code != 'false' }}
     permissions:
       contents: read
       security-events: write
@@ -457,7 +534,7 @@ jobs:
   summary:
     name: Summary
     runs-on: ubuntu-latest
-    needs: [build, test, analysis, dependencies, scan]
+    needs: [changes, build, test, analysis, dependencies, scan]
     # Report on failures too, but not when a newer push cancelled this run: its stale result would
     # overwrite the comment the newer run is about to write.
     if: ${{ !cancelled() }}
@@ -479,6 +556,7 @@ jobs:
 
       - name: Download Results
         id: download
+        if: ${{ needs.changes.outputs.code != 'false' }}
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
