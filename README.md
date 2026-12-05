@@ -80,7 +80,7 @@ Open [Scalar](https://github.com/scalar/scalar) at <http://localhost:7310/scalar
 
 No Docker? `dotnet run --project src/Presentation` works too. Every other way to run it, from plain `docker run` to stamping a version into the image, is in [docs/RUN.md](docs/RUN.md).
 
-The API is open unless you ask for authentication. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review endpoints ask for a JWT bearer token. The version endpoint asks for one too. Health checks, the OpenAPI document and Scalar stay open, and Scalar has a spot to paste your token. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/minimalapi/guides/secure-the-api/) has the details, including how to add it later.
+On your machine the API is open unless you ask for authentication. Deployed anywhere else without it, the API refuses to start until you set `Authentication:AllowAnonymous`, so nobody ships an open API by accident. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review endpoints ask for a JWT bearer token. The version endpoint asks for one too. Health checks, the OpenAPI document and Scalar stay open, and Scalar has a spot to paste your token. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/minimalapi/guides/secure-the-api/) has the details, including how to add it later.
 
 ## What's inside
 

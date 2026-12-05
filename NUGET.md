@@ -54,7 +54,7 @@ dotnet test
 
 Then open [Scalar](https://github.com/scalar/scalar) at <http://localhost:7310/scalar> to browse and try every endpoint.
 
-The API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then it asks for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all.
+On your machine the API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then it asks for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
 
 ## What's inside
 
