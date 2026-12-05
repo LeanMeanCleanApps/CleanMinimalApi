@@ -17,6 +17,10 @@ docker compose up -d --build
 
 See [docs/RUN.md](docs/RUN.md) for the ports, the database and its migrations, the Aspire dashboard and the tests.
 
+## Template updates
+
+`.lmca.json` records the template release and options this solution was made with. When a new release comes out, the [upgrade guide](https://leanmeanclean.dev/minimalapi/guides/upgrade/) uses it to show you exactly what changed, so you can bring in the parts you want. Leave it be; the upgrade updates it for you.
+
 ## Docs and coding agents
 
 - [AGENTS.md](AGENTS.md): architecture rules, project map and the skills in `.agents/skills/` for coding agents.

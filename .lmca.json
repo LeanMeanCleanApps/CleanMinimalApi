@@ -1,0 +1,17 @@
+{
+  "$comment": "The template release and options this solution was made with. The upgrade guide uses them to show what changed in the template since: https://leanmeanclean.dev/minimalapi/guides/upgrade/",
+  "template": "lmca-minimalapi",
+  "version": "0.0.0-local",
+  "options": {
+    "name": "CleanMinimalApi",
+    "authorName": "Stephen Walsh",
+//#if (includeAuth)
+    "authentication": {
+      "Authority": "",
+      "Audience": ""
+    }
+//#else
+    "authentication": null
+//#endif
+  }
+}
