@@ -15,6 +15,7 @@ The repository is both a working solution and a `dotnet new` template. `.templat
 | --- | --- | --- |
 | `authorName` | `--authorName`<br>`-an` | `Stephen Walsh` (`--author` is reserved by `dotnet new`) |
 | `includeAuth` | `--include-auth` | Nothing. A toggle, off by default. Off, every line of authentication code is left out; on, `authority` and `audience` switch on through `isEnabled` and `authority` becomes required through `isRequired` (web templates) |
+| `includeRateLimiting` | `--include-rate-limiting` | Nothing. A toggle, off by default. Off, the `RateLimiting` folders and every line that wires them in are left out; on, the limiter is still off until `RateLimiting:PermitLimit` is set (web templates) |
 | `authority` | `--authority`<br>`-iss` | The empty `Authentication:Authority` setting in `appsettings.json`, only with `--include-auth`. Passed without it, it's ignored without a word (web templates) |
 | `audience` | `--audience`<br>`-aud` | The empty `Authentication:Audience` setting in `appsettings.json`, only with `--include-auth`. Passed without it, it's ignored without a word (web templates) |
 | `skipRestore` | `--no-restore` | Nothing; it turns the restore post action off |
@@ -95,4 +96,4 @@ The README and `NUGET.md` name the aliases under the install commands, and the d
 
 ## Check
 
-The Test job's Verify Template step installs the packed template, generates a solution and checks that nothing of the template leaked into it (no `includeAuth` markers, no trace of the template's own name, no `icon.png`) and that it has `README.md` and `.github/workflows/ci.yml`, then checks its format and runs its tests. Where the template has `--include-auth` it does it again with the toggle on, and checks that `--include-auth` without `--authority` is refused with exit code 102.
+The Test job's Verify Template step installs the packed template, generates a solution and checks that nothing of the template leaked into it (no toggle markers such as `includeAuth`, no trace of the template's own name, no `icon.png`) and that it has `README.md` and `.github/workflows/ci.yml`, then checks its format and runs its tests. Where the template has `--include-auth` it does it again with every toggle on, and checks that `--include-auth` without `--authority` is refused with exit code 102. Where it has `--include-rate-limiting` it also verifies a solution with only that toggle on.

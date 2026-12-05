@@ -9,6 +9,10 @@
       "longName": "include-auth",
       "shortName": ""
     },
+    "includeRateLimiting": {
+      "longName": "include-rate-limiting",
+      "shortName": ""
+    },
     "authority": {
       "longName": "authority",
       "shortName": "iss"

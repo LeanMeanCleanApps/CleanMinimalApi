@@ -22,6 +22,9 @@ using Presentation.Authentication;
 #endif
 using Presentation.Errors;
 using Presentation.OpenApi;
+#if includeRateLimiting
+using Presentation.RateLimiting;
+#endif
 using Presentation.Security;
 using Presentation.Serialization;
 using Presentation.Telemetry;
@@ -165,6 +168,14 @@ public static class WebApplicationBuilderExtensions
 
         #endregion Errors
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        _ = builder.Services.AddRateLimiting(builder.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
         #region Project Dependencies
 
         _ = builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);

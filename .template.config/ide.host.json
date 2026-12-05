@@ -42,6 +42,16 @@
       "isVisible": true
     },
     {
+      "id": "includeRateLimiting",
+      "name": {
+        "text": "Include rate limiting"
+      },
+      "description": {
+        "text": "Add the built-in rate limiter, a fixed window per client IP address, off until RateLimiting:PermitLimit is set. Default: off."
+      },
+      "isVisible": true
+    },
+    {
       "id": "authority",
       "name": {
         "text": "Authentication authority"

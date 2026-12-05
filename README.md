@@ -31,6 +31,7 @@ cd WorksOnMyMachine.Movies
 | `--name`<br>`-n` | The folder's name | Names the solution and its root namespace |
 | `--authorName`<br>`-an` | `Stephen Walsh` | Puts your name on the assembly instead of ours |
 | `--include-auth` | Off | Adds JWT bearer token authentication. Leave it out and the API has no auth code at all |
+| `--include-rate-limiting` | Off | Adds the built-in rate limiter, a fixed window per client IP address, switched on by `RateLimiting:PermitLimit` |
 | `--authority`<br>`-iss` | Empty | Your OAuth authorization server. Required with `--include-auth` |
 | `--audience`<br>`-aud` | Empty | The audience tokens must be issued for, usually the API's own URL. Only used with `--include-auth` |
 | `--no-restore` | Off | Skips the package restore that normally runs once the solution is created |
