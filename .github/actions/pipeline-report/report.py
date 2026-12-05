@@ -12,7 +12,8 @@ Two commands, both standard library only:
       Reads every stage's result from the NEEDS environment variable (toJSON(needs)),
       the same test results, and the open code scanning alerts. Writes one table to the
       run summary and, on a pull request, keeps a single comment up to date with it.
-      Exits non-zero if any stage blocks the merge.
+      Exits non-zero if any stage blocks the merge. A stage the Changes job found the
+      change doesn't need shows as not run, and doesn't block.
 """
 
 from __future__ import annotations
@@ -194,10 +195,14 @@ ICONS = {
 }
 
 
+NOT_NEEDED = "not needed for this change"
+
+
 def verdict(stages: list[Stage], pull_request: bool) -> str:
     blockers = [s for s in stages if s.blocks]
     if not blockers:
-        return "✅ **Ready to merge.** Every stage passed." if pull_request else "✅ **Pipeline passed.** Every stage passed."
+        passed = "Every stage this change needs passed." if any(s.headline == NOT_NEEDED for s in stages) else "Every stage passed."
+        return f"✅ **Ready to merge.** {passed}" if pull_request else f"✅ **Pipeline passed.** {passed}"
     first = blockers[0]
     reason = (first.reason or first.headline) if first.result == "failure" else f"the stage was {first.result}"
     more = f" (and {len(blockers) - 1} more)" if len(blockers) > 1 else ""
@@ -248,13 +253,15 @@ def build_headline(needs: dict) -> str:
     return SEPARATOR.join(parts) or "built"
 
 
-def test_headline(result: str, tests: TestResults | None, tests_outcome: str = "", full: bool = True) -> str:
+def test_headline(result: str, tests: TestResults | None, tests_outcome: str = "", full: bool = True, code: bool = True) -> str:
     parts = []
     if tests is not None:
         parts.append(f"{tests.passed} passed{SEPARATOR}{tests.failed} failed{SEPARATOR}{tests.skipped} skipped")
+    elif not code:
+        parts.append("no code changed, so only the template was checked")
     if result == "success" and full:
         parts.append("template installs, builds and passes its tests")
-    elif result == "failure" and tests_outcome == "passed":
+    elif result == "failure" and (tests_outcome == "passed" or not code):
         parts.append("the generated template failed to build or test")
     return SEPARATOR.join(parts) or "no test results"
 
@@ -318,6 +325,24 @@ def full_pipeline() -> bool:
 
 def outside_stage(name: str) -> Stage:
     return Stage(name, "n/a", NOT_RUN_OUTSIDE)
+
+
+def needed(needs: dict, flag: str) -> bool:
+    """Whether the change needs the part of the pipeline behind a Changes output: code or package.
+
+    Only an explicit 'false' says it doesn't. Scheduled and manual runs, copies outside our
+    organisation and a failed Changes job leave the outputs empty, and then everything is needed.
+    """
+    return needs.get("changes", {}).get("outputs", {}).get(flag) != "false"
+
+
+def unneeded_stages(needs: dict) -> set[str]:
+    names: set[str] = set()
+    if not needed(needs, "package"):
+        names |= {"Build", "Test"}
+    if not needed(needs, "code"):
+        names |= {"Coverage", "Dependency Review", "Container Scan"}
+    return names
 
 
 def count_ignored(path: str) -> int:
@@ -503,12 +528,13 @@ def command_summary(results: str) -> int:
 
     test = stage_result(needs, "test")
     full = full_pipeline()
+    code = needed(needs, "code")
     stages = [
         Stage("Build", stage_result(needs, "build"), build_headline(needs), job_link("Build")),
         Stage(
             "Test",
             test,
-            test_headline(test, tests, needs.get("test", {}).get("outputs", {}).get("tests", ""), full),
+            test_headline(test, tests, needs.get("test", {}).get("outputs", {}).get("tests", ""), full, code),
             job_link("Test"),
             f"{tests.failed} test{'s' if tests.failed != 1 else ''} failed" if tests and tests.failed else "",
         ),
@@ -519,7 +545,12 @@ def command_summary(results: str) -> int:
             job_link("Test"),
             f"line coverage {format_percent(coverage.percent)} is below {format_percent(threshold())}" if coverage else "",
         ),
-        Stage("Static Analysis", analysis, alerts_headline(codeql, "CodeQL", analysis == "success") if analysis in ("success", "failure") else "didn't run", security + urllib.parse.quote(" tool:CodeQL")),
+        Stage(
+            "Static Analysis",
+            analysis,
+            (alerts_headline(codeql, "CodeQL", analysis == "success") + ("" if code or not pull_request else f"{SEPARATOR}workflows only, as no code changed")) if analysis in ("success", "failure") else "didn't run",
+            security + urllib.parse.quote(" tool:CodeQL"),
+        ),
         Stage(
             "Dependency Review",
             stage_result(needs, "dependencies") if pull_request else "n/a",
@@ -536,6 +567,13 @@ def command_summary(results: str) -> int:
     ]
     if not full:
         stages = [outside_stage(s.name) if s.name in ("Static Analysis", "Dependency Review", "Container Scan") else s for s in stages]
+    # A stage the change doesn't need shows as not run. One that ran anyway, or was cancelled, keeps its
+    # result. Coverage has no job of its own: without code to test there's no report to measure.
+    unneeded = unneeded_stages(needs)
+    stages = [Stage(s.name, "n/a", NOT_NEEDED) if s.name in unneeded and (s.result == "skipped" or s.name == "Coverage") else s for s in stages]
+    changes = stage_result(needs, "changes") if "changes" in needs else "success"
+    if changes not in ("success", "skipped"):
+        stages.insert(0, Stage("Changes", changes, "couldn't work out which files changed, so nothing else ran", job_link("Changes")))
 
     body = render_summary(stages, pull_request, run_url, sha)
     write_step_summary(body.replace(MARKER + "\n", ""))
