@@ -13,7 +13,7 @@ Serilog is the logger. Application and Infrastructure code log through `Microsof
 
 | Environment | Sink | Where to look |
 | --- | --- | --- |
-| `local` | Console, with the output template in `appsettings.local.json` | The terminal |
+| `Development` | Console, with the output template in `appsettings.Development.json` | The terminal |
 | `docker` | Console, and OTLP through the collector to the Aspire dashboard | The Aspire dashboard, on the port `docs/RUN.md` lists, or `docker compose logs` |
 | Lambda, anywhere | Console, as compact JSON, and OTLP when the endpoint is set | CloudWatch Logs, or `docker compose logs` for the emulator, and the Aspire dashboard in Docker Compose |
 | Any, when `OTEL_EXPORTER_OTLP_ENDPOINT` is set | Also OTLP, through `Serilog.Sinks.OpenTelemetry` | Whatever receives the OTLP (`telemetry`) |
@@ -29,7 +29,7 @@ Every event carries these properties:
 | `AssemblyVersion`, `AssemblyInformationalVersion` | Added in code at startup |
 | Anything pushed with `LogContext` | `FromLogContext` |
 
-Levels are set in configuration, never in code: `Information` by default and `Debug` in `local`, with `Information` for `Microsoft`, `Warning` for `Microsoft.AspNetCore` and `Microsoft.EntityFrameworkCore.Database.Command` (a line per SQL statement buries everything else, and EF Core's meter already counts them), and `Error` for `System`. The built-in `Logging` section is set to `None` so nothing is written twice.
+Levels are set in configuration, never in code: `Information` by default and `Debug` in `Development`, with `Information` for `Microsoft`, `Warning` for `Microsoft.AspNetCore` and `Microsoft.EntityFrameworkCore.Database.Command` (a line per SQL statement buries everything else, and EF Core's meter already counts them), and `Error` for `System`. The built-in `Logging` section is set to `None` so nothing is written twice.
 
 Three things log a request, and each says something the others don't:
 

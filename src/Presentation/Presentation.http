@@ -2,7 +2,7 @@
 @host = https://localhost:7311
 # @host = http://localhost:7310
 
-# Sample data ids from the fixed local and docker seed.
+# Sample data ids from the fixed Development and docker seed.
 @movieId = cb188ef6-14e7-f85f-2f78-924c2ab26b28
 @authorId = 01fa8b58-05d2-abd4-e55c-2633222dd0a5
 @reviewId = 45911e6f-a366-417b-1453-f34097338ee2
