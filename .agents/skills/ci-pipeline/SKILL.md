@@ -1,6 +1,6 @@
 ---
 name: ci-pipeline
-description: The Build Pipeline workflow - its jobs, the six required checks, the Summary comment, the monthly schedules, and how to fix a failing check without weakening it. Use when a check fails, when changing .github/workflows, or when explaining what CI does.
+description: The Build Pipeline workflow - its jobs, the six required checks, which of them a change runs, the Summary comment, the monthly schedules, and how to fix a failing check without weakening it. Use when a check fails, when changing .github/workflows, or when explaining what CI does.
 metadata:
   scope: repository
 ---
@@ -22,6 +22,16 @@ One workflow, `.github/workflows/build-pipeline.yml`, runs on every pull request
 
 After those, Release Check and Publish only run on the monthly release (`releases`).
 
+A first job, Changes, sorts the files a pull request or push touched with `dorny/paths-filter`, and each job runs only when the change needs it:
+
+| A change that touches | Runs |
+| --- | --- |
+| Anything not listed below: `src/`, `tests/`, the build files, `Dockerfile`, `.template.config/`, `.github/workflows/`, `.github/actions/` | Everything |
+| Only package content: `.agents/`, `AGENTS.md`, `CLAUDE.md`, `template/`, `docs/`, `NUGET.md`, `LICENSE.md`, `icon.png` | Build packs the template, Test verifies it, and Static Analysis scans the workflows |
+| Only repository documents: `README.md`, the community files, the issue forms and the settings files in `.github/` | Static Analysis scans the workflows |
+
+The Summary always runs, and shows a job the change didn't need as not run. A skipped job counts as passed for its required check. Scheduled and manual runs run everything. Static Analysis scans the workflows on every run, so the code scanning rule on `main` always has CodeQL results for the commit. The two lists in the Changes job name what's safe to skip, so a file nobody listed counts as code.
+
 Actions from GitHub (`actions/*` and `github/*`) are referenced by their major version tag. Actions from anyone else are pinned to a commit SHA with the version in a comment beside it, because the CodeQL scan of the workflows reports an unpinned third-party action. Dependabot keeps both up to date.
 
 A copy made with GitHub's "Use this template" gets this workflow with no secrets or setup. Outside the LeanMeanCleanApps organisation it runs only the format check, build and tests: Static Analysis, Dependency Review, Container Scan, the template's pack and verify steps, Release Check and Publish all check `github.repository_owner` and skip, and the Summary shows them as not run. Skipped jobs count as passed for required checks, so a private copy goes green without Advanced Security. A solution made with `dotnet new` gets the much smaller `template/ci.yml` as `.github/workflows/ci.yml` instead. `ci-for-your-solution` covers both. Keep any new job that needs Advanced Security, a secret or the template folders behind the same owner check.
@@ -31,13 +41,14 @@ A copy made with GitHub's "Use this template" gets this workflow with no secrets
 1. Read the Summary comment first; it names the unhappy check and links to its details.
 2. Reproduce locally where you can (every command finds the `.slnx` in the root on its own): `dotnet format --verify-no-changes`, `dotnet build`, `dotnet test`, the coverage command in `coverage`, `docker build . --target run`.
 3. Fix the cause in the code. For security findings, see `security-findings`.
-4. Changing the workflow itself: keep each tool as an off-the-shelf action (`.github/actions/pipeline-report` is the only one of our own), keep the job names (they're the required check names), and keep everything working in someone else's copy of the template with no secrets or setup.
+4. Changing the workflow itself: keep each tool as an off-the-shelf action (`.github/actions/pipeline-report` is the only one of our own), keep the job names (they're the required check names), and keep everything working in someone else's copy of the template with no secrets or setup. A new job needs `changes` in its `needs` and a condition on `needs.changes.outputs.code` or `package`, written as `!= 'false'` so an empty output means run.
 
 ## Don't
 
 - Skip, disable or mark a test as skipped to get green.
 - Lower `COVERAGE_THRESHOLD`, raise `TEMPLATE_MAX_SIZE`, or relax a severity to pass.
 - Rename a job without updating the repository's required checks.
+- Add a path to the lists in the Changes job to get a failing job skipped. A path only goes there when nothing the skipped jobs check can read it.
 - Add a step that needs an account, a paid service or a secret to pass on a fresh copy.
 - Push an empty commit to re-run CI. Re-run the job from the Actions page.
 

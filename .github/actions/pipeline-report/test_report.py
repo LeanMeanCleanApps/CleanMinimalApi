@@ -124,6 +124,11 @@ class VerdictTests(unittest.TestCase):
         stages = [report.Stage("Container Scan", "skipped", "didn't run")]
         self.assertIn("the stage was skipped", report.verdict(stages, True))
 
+    def test_stages_a_change_does_not_need_are_named_in_the_verdict(self):
+        stages = [report.Stage("Static Analysis", "success", "ok"), report.Stage("Build", "n/a", report.NOT_NEEDED)]
+        self.assertEqual(report.verdict(stages, True), "✅ **Ready to merge.** Every stage this change needs passed.")
+        self.assertEqual(report.verdict(stages, False), "✅ **Pipeline passed.** Every stage this change needs passed.")
+
     def test_summary_table_has_marker_rows_and_links(self):
         stages = [report.Stage("Build", "success", "version `1.0`", "https://example.com/job")]
         text = report.render_summary(stages, True, "https://example.com/run", "abcdef1234")
@@ -157,6 +162,20 @@ class HeadlineTests(unittest.TestCase):
         self.assertIn("generated template failed", report.test_headline("failure", tests, "passed"))
         self.assertNotIn("template", report.test_headline("failure", tests, "failed"))
         self.assertIn("template installs", report.test_headline("success", tests))
+
+    def test_test_headline_without_code_changes_reports_the_template_only(self):
+        self.assertEqual(report.test_headline("success", None, code=False), "no code changed, so only the template was checked · template installs, builds and passes its tests")
+        self.assertIn("the generated template failed to build or test", report.test_headline("failure", None, code=False))
+
+    def test_only_an_explicit_false_makes_a_stage_unneeded(self):
+        self.assertEqual(report.unneeded_stages({}), set())
+        self.assertEqual(report.unneeded_stages({"changes": {"result": "success", "outputs": {}}}), set())
+        self.assertEqual(report.unneeded_stages({"changes": {"outputs": {"code": "true", "package": "true"}}}), set())
+        self.assertEqual(report.unneeded_stages({"changes": {"outputs": {"code": "false", "package": "true"}}}), {"Coverage", "Dependency Review", "Container Scan"})
+        self.assertEqual(
+            report.unneeded_stages({"changes": {"outputs": {"code": "false", "package": "false"}}}),
+            {"Build", "Test", "Coverage", "Dependency Review", "Container Scan"},
+        )
 
     def test_coverage_row_has_its_own_result(self):
         low, full = report.Coverage(75, 3, 4), report.Coverage(100, 10, 10)
@@ -322,6 +341,102 @@ class CommandTests(unittest.TestCase):
         self.assertIn("Pipeline passed", summary)
         self.assertNotIn(report.MARKER, summary)
         self.assertIn("| Dependency Review | ⚪ Not run |", summary)
+
+    def summary(self, needs, results=False, event="pull_request"):
+        """Runs the summary command and returns its exit code and the table it wrote."""
+
+        class FakeGitHub(report.GitHub):
+            def jobs(self, run_id):
+                return {}
+
+            def alerts(self, tool, ref):
+                return []
+
+            def upsert_comment(self, number, body):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            if results:
+                write_results(directory, exit_code="0", coverage=COVERAGE.replace('sequenceCoverage="75"', 'sequenceCoverage="100"'))
+            environment = {
+                "NEEDS": json.dumps(needs),
+                "GITHUB_EVENT_NAME": event,
+                "PR_NUMBER": "7",
+                "GITHUB_REF": "refs/heads/main",
+                "GITHUB_REPOSITORY": "owner/repo",
+                "GITHUB_RUN_ID": "99",
+                "GITHUB_STEP_SUMMARY": os.path.join(directory, "summary.md"),
+            }
+            with mock.patch.dict(os.environ, environment), mock.patch.object(report, "GitHub", FakeGitHub):
+                code = report.command_summary(directory)
+            with open(os.path.join(directory, "summary.md"), encoding="utf-8") as handle:
+                return code, handle.read()
+
+    def test_summary_command_passes_when_only_repository_documents_changed(self):
+        needs = {key: {"result": "skipped", "outputs": {}} for key in ("build", "test", "dependencies", "scan")}
+        needs["changes"] = {"result": "success", "outputs": {"code": "false", "package": "false"}}
+        needs["analysis"] = {"result": "success", "outputs": {}}
+
+        code, summary = self.summary(needs)
+
+        self.assertEqual(code, 0)
+        self.assertIn("**Ready to merge.** Every stage this change needs passed.", summary)
+        for stage in ("Build", "Test", "Coverage", "Dependency Review", "Container Scan"):
+            self.assertIn(f"| {stage} | ⚪ Not run | Not needed for this change |", summary)
+        self.assertIn("🟢 Passed | No open CodeQL alerts · Workflows only, as no code changed |", summary)
+        self.assertNotIn("Changes", summary)
+
+    def test_summary_command_passes_when_only_package_content_changed(self):
+        needs = {key: {"result": "success", "outputs": {}} for key in ("build", "test", "analysis")}
+        needs.update({key: {"result": "skipped", "outputs": {}} for key in ("dependencies", "scan")})
+        needs["changes"] = {"result": "success", "outputs": {"code": "false", "package": "true"}}
+
+        code, summary = self.summary(needs)
+
+        self.assertEqual(code, 0)
+        self.assertIn("Every stage this change needs passed.", summary)
+        self.assertIn("🟢 Passed | No code changed, so only the template was checked · Template installs, builds and passes its tests |", summary)
+        for stage in ("Coverage", "Dependency Review", "Container Scan"):
+            self.assertIn(f"| {stage} | ⚪ Not run | Not needed for this change |", summary)
+
+    def test_summary_command_still_blocks_on_a_skipped_stage_the_change_needs(self):
+        needs = {key: {"result": "success", "outputs": {}} for key in ("build", "test", "analysis", "dependencies")}
+        needs["scan"] = {"result": "skipped", "outputs": {}}
+        needs["changes"] = {"result": "success", "outputs": {"code": "true", "package": "true"}}
+
+        code, summary = self.summary(needs, results=True)
+
+        self.assertEqual(code, 1)
+        self.assertIn("**Blocked by Container Scan**: the stage was skipped.", summary)
+
+    def test_summary_command_blocks_when_a_needed_stage_fails_beside_unneeded_ones(self):
+        needs = {key: {"result": "skipped", "outputs": {}} for key in ("dependencies", "scan")}
+        needs.update({"build": {"result": "success", "outputs": {}}, "test": {"result": "failure", "outputs": {}}, "analysis": {"result": "skipped", "outputs": {}}})
+        needs["changes"] = {"result": "success", "outputs": {"code": "false", "package": "true"}}
+
+        code, summary = self.summary(needs)
+
+        self.assertEqual(code, 1)
+        self.assertIn("**Blocked by Test** (and 1 more): no code changed, so only the template was checked · the generated template failed to build or test.", summary)
+
+    def test_summary_command_blocks_when_the_changes_job_fails(self):
+        needs = {key: {"result": "skipped", "outputs": {}} for key in ("build", "test", "analysis", "dependencies", "scan")}
+        needs["changes"] = {"result": "failure", "outputs": {}}
+
+        code, summary = self.summary(needs)
+
+        self.assertEqual(code, 1)
+        self.assertIn("**Blocked by Changes** (and 6 more): couldn't work out which files changed, so nothing else ran.", summary)
+
+    def test_summary_command_reports_every_stage_on_a_scheduled_run(self):
+        needs = {key: {"result": "success", "outputs": {}} for key in ("changes", "build", "test", "analysis", "scan")}
+        needs["dependencies"] = {"result": "skipped", "outputs": {}}
+
+        code, summary = self.summary(needs, results=True, event="schedule")
+
+        self.assertEqual(code, 0)
+        self.assertIn("**Pipeline passed.** Every stage passed.", summary)
+        self.assertNotIn("Not needed", summary)
 
 
 if __name__ == "__main__":
