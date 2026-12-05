@@ -359,6 +359,7 @@ jobs:
           # The database goes in /app/data, the only folder the non-root user can write to, as it does
           # in docker-compose.yml. Logs stay on the console so a failure shows up below.
           docker run --detach --name api --publish 7310:7310 \
+            --env DOTNET_ENVIRONMENT=docker \
             --env ConnectionStrings__MovieReviews="Data Source=/app/data/movie-reviews.db" \
             --env Database__SeedSampleData=true "$IMAGE"
           for attempt in $(seq 1 30); do
