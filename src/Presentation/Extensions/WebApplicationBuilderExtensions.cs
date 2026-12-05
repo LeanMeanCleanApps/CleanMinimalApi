@@ -140,7 +140,9 @@ public static class WebApplicationBuilderExtensions
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
-                    options.Authority = authentication.Authority;
+                    // With dotnet user-jwts set up, there's no authority to ask: the tool has put the issuer, audiences
+                    // and signing key in the settings, and the handler reads them from Authentication:Schemes:Bearer.
+                    options.Authority = authentication.HasAuthority ? authentication.Authority : null;
                     options.Audience = authentication.Audience;
                     options.MapInboundClaims = false;
                 });

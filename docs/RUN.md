@@ -73,6 +73,20 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:7313 dotnet run --project ./src/Pre
 
 Every span, metric and log carries `service.version`, so you can always tell which build sent it.
 
+<!--#if (includeAuth) -->
+## Trying it with a token
+
+With an authority set, every call needs a token from it. To try the app on your machine without one, let .NET make you a development token:
+
+```bash
+dotnet user-jwts create --project src/Presentation
+```
+
+It prints a token, adds a `UserSecretsId` to the project, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on a `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else, because user secrets and that file only load in `Development`.
+
+In Scalar at <https://localhost:7311/scalar>, open **Authentication**, choose the `Bearer` scheme and paste the token. In `Presentation.http`, set `@token` and uncomment the `Authorization` lines. Run `dotnet user-jwts create` again for a fresh token, and `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json` to go back to your authority.
+
+<!--#endif -->
 ## HTTPS
 
 The app redirects HTTP to HTTPS whenever it has an HTTPS port, which is why `dotnet run` sends <http://localhost:7310> on to <https://localhost:7311>. Outside the `Development` environment it also sends an HSTS header. The container only listens on HTTP, so in production put it behind a proxy or load balancer that ends TLS, and set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` so the app knows the original request was HTTPS.
