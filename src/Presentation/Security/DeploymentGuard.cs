@@ -39,7 +39,8 @@ public static class DeploymentGuard
 
         if (authentication.Enabled)
         {
-            if (!Uri.TryCreate(authentication.Authority, UriKind.Absolute, out var authority) || authority.Scheme != Uri.UriSchemeHttps)
+            if (!string.IsNullOrWhiteSpace(authentication.Authority) &&
+                (!Uri.TryCreate(authentication.Authority, UriKind.Absolute, out var authority) || authority.Scheme != Uri.UriSchemeHttps))
             {
                 throw new InvalidOperationException(
                     $"Authentication:Authority must be an absolute https URL, such as https://login.example.com, not '{authentication.Authority}'.");
