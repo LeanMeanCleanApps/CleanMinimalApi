@@ -64,10 +64,10 @@
     {
       "id": "audience",
       "name": {
-        "text": "Authentication audience (optional)"
+        "text": "Authentication audience"
       },
       "description": {
-        "text": "Who the tokens are for, usually the API's own URL. Only used when Include authentication is ticked."
+        "text": "Who the tokens are for, usually the API's own URL. Only used when Include authentication is ticked, and needed then."
       },
       "isVisible": true
     }

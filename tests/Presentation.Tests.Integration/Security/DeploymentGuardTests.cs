@@ -73,6 +73,25 @@ public class DeploymentGuardTests
     }
 
     [Theory]
+    [InlineData("Development")]
+    [InlineData("Production")]
+    public void AnyEnvironment_WithAuthorityButNoAudience_ShouldNotStart(string environment)
+    {
+        // Arrange
+        using var application = new MinimalApiApplication(environment, new Dictionary<string, string?>
+        {
+            ["Authentication:Authority"] = "https://login.example.com",
+            ["Authentication:Audience"] = string.Empty
+        });
+
+        // Act
+        var exception = Should.Throw<InvalidOperationException>(application.CreateClient);
+
+        // Assert
+        exception.Message.ShouldContain("Authentication:Authority is set without Authentication:Audience");
+    }
+
+    [Theory]
     [InlineData("Production")]
     [InlineData("docker")]
     public void EnvironmentOtherThanDevelopment_WithDevelopmentTokens_ShouldNotStart(string environment)

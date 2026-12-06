@@ -54,6 +54,14 @@ public static class DeploymentGuard
                     $"Authentication:Authority must be an absolute https URL, such as https://login.example.com, not '{authentication.Authority}'.");
             }
 
+            // An authority's tokens are checked against the audience, so without one every token would be rejected.
+            if (authentication.HasAuthority && string.IsNullOrWhiteSpace(authentication.Audience))
+            {
+                throw new InvalidOperationException(
+                    "Authentication:Authority is set without Authentication:Audience, so every token would be rejected. " +
+                    "Set Authentication:Audience to the audience your tokens are issued for, usually this app's own URL.");
+            }
+
             return;
         }
 

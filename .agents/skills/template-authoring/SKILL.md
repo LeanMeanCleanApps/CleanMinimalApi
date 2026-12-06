@@ -14,7 +14,7 @@ The repository is both a working solution and a `dotnet new` template. `.templat
 | Symbol | Option | Replaces |
 | --- | --- | --- |
 | `authorName` | `--authorName`<br>`-an` | `Stephen Walsh` (`--author` is reserved by `dotnet new`) |
-| `includeAuth` | `--include-auth` | Nothing. A toggle, off by default. Off, every line of authentication code is left out; on, `authority` and `audience` switch on through `isEnabled` and `authority` becomes required through `isRequired` (web templates) |
+| `includeAuth` | `--include-auth` | Nothing. A toggle, off by default. Off, every line of authentication code is left out; on, `authority` and `audience` switch on through `isEnabled` and both become required through `isRequired` (web templates) |
 | `includeRateLimiting` | `--include-rate-limiting` | Nothing. A toggle, off by default. Off, the `RateLimiting` folders and every line that wires them in are left out; on, the limiter is still off until `RateLimiting:PermitLimit` is set (web templates) |
 | `authority` | `--authority`<br>`-iss` | The empty `Authentication:Authority` setting in `appsettings.json`, only with `--include-auth`. Passed without it, it's ignored without a word (web templates) |
 | `audience` | `--audience`<br>`-aud` | The empty `Authentication:Audience` setting in `appsettings.json`, only with `--include-auth`. Passed without it, it's ignored without a word (web templates) |
@@ -74,7 +74,7 @@ The README and `NUGET.md` name the aliases under the install commands, and the d
    dotnet new uninstall ./
    ```
 
-   With `--include-auth`, also create one with `--include-auth --authority https://login.example.com --output ../Secured` and test that. Leave the authority out and `dotnet new` should stop with exit code 102.
+   With `--include-auth`, also create one with `--include-auth --authority https://login.example.com --audience https://api.example.com --output ../Secured` and test that. Leave the authority or the audience out and `dotnet new` should stop with exit code 102.
 
    `--help` shows the short flags and descriptions. Creating the solution should end with `Restoring .../Sample.slnx` and `Restore succeeded`, which is the post action at work; `--no-restore` should skip it.
 
