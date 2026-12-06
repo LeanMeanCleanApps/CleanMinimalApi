@@ -1,6 +1,6 @@
 namespace CleanMinimalApi.Presentation.Telemetry;
 
-using System.Reflection;
+using Application.Versions.Entities;
 using Microsoft.Extensions.Configuration;
 
 /// <summary>
@@ -16,10 +16,10 @@ public class TelemetrySettings
     /// <summary>The <c>service.name</c> on everything this app sends.</summary>
     public required string ServiceName { get; init; }
 
-    /// <summary>The <c>service.version</c>: the informational version of the presentation assembly.</summary>
+    /// <summary>The <c>service.version</c>: the informational version from <see cref="VersionInfo"/>, the same one the version endpoint returns.</summary>
     public required string ServiceVersion { get; init; }
 
-    /// <summary>The <c>deployment.environment.name</c>, such as <c>local</c> or <c>docker</c>.</summary>
+    /// <summary>The <c>deployment.environment.name</c>, such as <c>Development</c> or <c>docker</c>.</summary>
     public required string EnvironmentName { get; init; }
 
     /// <summary>Where the OTLP exporters send everything. Empty means nothing is exported.</summary>
@@ -35,14 +35,14 @@ public class TelemetrySettings
         ["deployment.environment.name"] = this.EnvironmentName
     };
 
-    public static TelemetrySettings FromConfiguration(IConfiguration configuration, string environmentName, Assembly assembly)
+    public static TelemetrySettings FromConfiguration(IConfiguration configuration, string environmentName, VersionInfo version)
     {
         var serviceName = configuration["OTEL_SERVICE_NAME"];
 
         return new TelemetrySettings
         {
             ServiceName = string.IsNullOrWhiteSpace(serviceName) ? DefaultServiceName : serviceName,
-            ServiceVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
+            ServiceVersion = string.IsNullOrWhiteSpace(version.InformationalVersion) ? "unknown" : version.InformationalVersion,
             EnvironmentName = environmentName,
             OtlpEndpoint = configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]
         };

@@ -10,6 +10,10 @@ using Microsoft.Extensions.Hosting;
 using Presentation.Authentication;
 #endif
 using Presentation.Endpoints;
+#if includeRateLimiting
+using Presentation.RateLimiting;
+#endif
+using Presentation.Security;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -26,8 +30,10 @@ public static class WebApplicationExtensions
 
         #region Security
 
-        // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
-        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))
+        _ = app.UseSecurityHeaders();
+
+        // HSTS tells browsers to only use HTTPS from then on, so it's left off in Development.
+        if (!app.Environment.IsDevelopment())
         {
             _ = app.UseHsts();
         }
@@ -50,6 +56,16 @@ public static class WebApplicationExtensions
 
         #endregion Errors
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        // After the error handlers, so a 429 gets the same body as any other error, and before authentication, so a
+        // client over its limit is turned away before its token is checked.
+        _ = app.UseRateLimiting(app.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
 #if includeAuth
         #region Authentication
 

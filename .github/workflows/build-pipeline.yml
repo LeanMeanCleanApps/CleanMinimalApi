@@ -302,6 +302,7 @@ jobs:
           verify() {
             dotnet new "$SHORT_NAME" --name "$1" --output "$1" "${@:2}"
             clean "$1" includeAuth
+            clean "$1" includeRateLimiting
             clean "$1" "$SOURCE_NAME"
             test ! -e "$1/icon.png"
             test -f "$1/README.md"
@@ -314,17 +315,30 @@ jobs:
           verify Template.Verification
           VARIANTS="the generated solution carries nothing of the template, records the release and options that made it, passes its format check, builds and passes its tests"
 
-          # Templates with an auth option are verified a second time with it on, and --include-auth without
-          # --authority has to stop before anything is written (exit code 102, a missing mandatory option).
+          # Templates with a rate limiting option are verified with only that toggle on.
+          ALL_ON=()
+          if jq -e '.symbols.includeRateLimiting' .template.config/template.json > /dev/null; then
+            verify Template.RateLimiting --include-rate-limiting
+            jq -e '.options.rateLimiting == true' Template.RateLimiting/.lmca.json
+            jq -e '.options.rateLimiting == false' Template.Verification/.lmca.json
+            ALL_ON+=(--include-rate-limiting)
+            VARIANTS="$VARIANTS, with --include-rate-limiting on its own"
+          fi
+
+          # Templates with an auth option are verified again with every toggle on, and --include-auth without
+          # --authority or --audience has to stop before anything is written (exit code 102, a missing mandatory option).
           if jq -e '.symbols.includeAuth' .template.config/template.json > /dev/null; then
-            verify Template.Authentication --include-auth --authority https://login.example.com --audience https://api.example.com
+            verify Template.Authentication --include-auth --authority https://login.example.com --audience https://api.example.com "${ALL_ON[@]}"
             jq -e '.options.authentication.Authority == "https://login.example.com"' Template.Authentication/.lmca.json
             set +e
-            dotnet new "$SHORT_NAME" --name Template.NoAuthority --output Template.NoAuthority --include-auth
+            dotnet new "$SHORT_NAME" --name Template.NoAuthority --output Template.NoAuthority --include-auth --audience https://api.example.com
             NO_AUTHORITY=$?
+            dotnet new "$SHORT_NAME" --name Template.NoAudience --output Template.NoAudience --include-auth --authority https://login.example.com
+            NO_AUDIENCE=$?
             set -e
             test "$NO_AUTHORITY" -eq 102 || { echo "::error::--include-auth without --authority exited $NO_AUTHORITY, not 102"; exit 1; }
-            VARIANTS="$VARIANTS with and without --include-auth, and --include-auth without --authority is refused"
+            test "$NO_AUDIENCE" -eq 102 || { echo "::error::--include-auth without --audience exited $NO_AUDIENCE, not 102"; exit 1; }
+            VARIANTS="$VARIANTS, with every toggle on, and --include-auth without --authority or --audience is refused"
           fi
 
           echo "### Template" >> "$GITHUB_STEP_SUMMARY"
@@ -432,6 +446,7 @@ jobs:
           # The database goes in /app/data, the only folder the non-root user can write to, as it does
           # in docker-compose.yml. Logs stay on the console so a failure shows up below.
           docker run --detach --name api --publish 7310:7310 \
+            --env DOTNET_ENVIRONMENT=docker \
             --env ConnectionStrings__MovieReviews="Data Source=/app/data/movie-reviews.db" \
             --env Database__SeedSampleData=true "$IMAGE"
           for attempt in $(seq 1 30); do

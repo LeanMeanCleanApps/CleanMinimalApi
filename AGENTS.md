@@ -131,6 +131,7 @@ These are for this Minimal API's presentation layer. The other templates have th
 | `json-serialization` | Add a request or response type, or change how JSON looks |
 | `openapi-and-scalar` | Change the API description, security scheme or Scalar |
 | `presentation-integration-tests` | Write a test that makes a real HTTP request |
+| `security-defaults` | Add a response header or other protection, or check what the app does to stay safe |
 <!--#if (false) -->
 
 These are for working on the template repository itself, and they aren't included in solutions created with `dotnet new`:

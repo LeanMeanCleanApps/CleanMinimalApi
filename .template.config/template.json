@@ -56,6 +56,14 @@
             "tests/Presentation.Tests.Unit/OpenApi/BearerSecurityTransformerTests.cs",
             "tests/Presentation.Tests.Integration/Authentication/**"
           ]
+        },
+        {
+          "condition": "(!includeRateLimiting)",
+          "exclude": [
+            "src/Presentation/RateLimiting/**",
+            "tests/Presentation.Tests.Unit/RateLimiting/**",
+            "tests/Presentation.Tests.Integration/RateLimiting/**"
+          ]
         }
       ]
     }
@@ -99,7 +107,14 @@
       "type": "parameter",
       "datatype": "bool",
       "displayName": "Include authentication",
-      "description": "Add JWT bearer token authentication. Leave it off and the API has no auth code at all, which is fine on your machine and brave anywhere else.",
+      "description": "Add JWT bearer token authentication. Leave it off and the API has no auth code at all, which is fine on your machine. Anywhere else it won't start until you say open is what you want.",
+      "defaultValue": "false"
+    },
+    "includeRateLimiting": {
+      "type": "parameter",
+      "datatype": "bool",
+      "displayName": "Include rate limiting",
+      "description": "Add ASP.NET Core's rate limiter, a fixed window per client IP address, switched on by setting RateLimiting:PermitLimit. For when there's no gateway doing it for you.",
       "defaultValue": "false"
     },
     "authority": {
@@ -114,10 +129,11 @@
     "audience": {
       "type": "parameter",
       "datatype": "string",
-      "displayName": "Authentication audience (optional)",
-      "description": "The audience access tokens must be issued for, usually the API's own URL. Not the people in the room, who are lovely but don't carry tokens.",
+      "displayName": "Authentication audience",
+      "description": "The audience access tokens must be issued for, usually the API's own URL. Not the people in the room, who are lovely but don't carry tokens. Required with --include-auth.",
       "defaultValue": "",
-      "isEnabled": "includeAuth"
+      "isEnabled": "includeAuth",
+      "isRequired": "includeAuth"
     },
     "skipRestore": {
       "type": "parameter",

@@ -5,6 +5,11 @@
   "options": {
     "name": "CleanMinimalApi",
     "authorName": "Stephen Walsh",
+//#if (includeRateLimiting)
+    "rateLimiting": true,
+//#else
+    "rateLimiting": false,
+//#endif
 //#if (includeAuth)
     "authentication": {
       "Authority": "",

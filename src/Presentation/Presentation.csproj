@@ -11,8 +11,8 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <NoWarn>$(NoWarn);1573</NoWarn>
     <!--#if (false) -->
-    <!-- The template repository keeps the authentication code in, so the #if (includeAuth) blocks compile here. dotnet new removes this. -->
-    <DefineConstants>$(DefineConstants);includeAuth</DefineConstants>
+    <!-- The template repository keeps every toggle's code in, so the #if blocks compile here. dotnet new removes this. -->
+    <DefineConstants>$(DefineConstants);includeAuth;includeRateLimiting</DefineConstants>
     <!--#endif -->
   </PropertyGroup>
 
