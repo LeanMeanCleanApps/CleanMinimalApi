@@ -45,6 +45,14 @@ public sealed class BearerSecurityTransformer : IOpenApiDocumentTransformer, IOp
         operation.Responses ??= [];
         operation.Responses.TryAdd("401", new OpenApiResponse { Description = "The request has no valid bearer token." });
 
+        // A policy is named after the scope it needs, see AuthorizationPolicies.
+        var scope = metadata.OfType<IAuthorizeData>().Select(data => data.Policy).FirstOrDefault(policy => policy is not null);
+
+        if (scope is not null)
+        {
+            operation.Responses.TryAdd("403", new OpenApiResponse { Description = $"The bearer token doesn't have the {scope} scope." });
+        }
+
         return Task.CompletedTask;
     }
 }
