@@ -22,12 +22,22 @@ Versions live in one file, `Directory.Packages.props`, and project files only na
 6. A package used by Application or Infrastructure is shared code; in the template repository it must be added to all five templates.
 <!--#endif -->
 
+## A vulnerable package you don't reference
+
+`dotnet restore` fails with NU1901 to NU1904 when any package in the solution has a known vulnerability, including one that another package brings in.
+
+1. Find what brings it in: `dotnet nuget why <project> <package>`.
+2. Update that package if a version of it asks for the fixed one.
+3. If none does, pin the fixed version. Add its `PackageVersion` to `Directory.Packages.props` with a comment that names the package bringing it in, the advisory, and when the pin can go. Set `CentralPackageTransitivePinningEnabled` to `true` in the same file if it isn't already. No `PackageReference` is needed.
+4. Remove the pin once the package that brings it in asks for a fixed version itself.
+
 ## Don't
 
 - Put `Version=` on a `PackageReference`.
 - Add MediatR, MassTransit (v9 and later), AutoMapper, FluentAssertions (v8 and later), or any other library that moved to a commercial licence. Use `Mediator`, `Riok.Mapperly` and `Shouldly`.
 - Add a package to quiet a warning or save a few lines.
 - Update one package on its own between the monthly updates unless it fixes a vulnerability.
+- Move a package to a newer .NET major than the solution targets. The `Microsoft.*` packages and Serilog's `Serilog.AspNetCore`, `Serilog.Extensions.Hosting` and `Serilog.Settings.Configuration` follow the .NET major, and a newer one brings that major's base libraries in with it.
 
 ## Check
 
