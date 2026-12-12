@@ -78,6 +78,20 @@ public class BearerSecurityTransformerTests
     }
 
     [Fact]
+    public async Task TransformOperation_ShouldAdd_Forbidden_WhenEndpointRequiresPolicy()
+    {
+        // Arrange
+        var operation = new OpenApiOperation();
+
+        // Act
+        await this.transformer.TransformAsync(operation, CreateOperationContext(new AuthorizeAttribute(), new AuthorizeAttribute("reviews.write")), CancellationToken.None);
+
+        // Assert
+        operation.Responses.ShouldNotBeNull().Keys.ShouldBe(["401", "403"]);
+        operation.Responses["403"].Description.ShouldNotBeNull().ShouldContain("reviews.write");
+    }
+
+    [Fact]
     public async Task TransformOperation_ShouldKeep_ExistingSecurityAndResponses()
     {
         // Arrange
