@@ -149,13 +149,19 @@ public static class WebApplicationBuilderExtensions
                     options.Audience = authentication.Audience;
                     options.MapInboundClaims = false;
                 });
-            _ = builder.Services.AddAuthorization();
+            _ = builder.Services.AddAuthorizationBuilder()
+                .AddPolicy(AuthorizationPolicies.WriteReviews, policy => policy
+                    .RequireAuthenticatedUser()
+                    .RequireAssertion(context => context.User.HasScope(AuthorizationPolicies.WriteReviews)));
         }
         else
         {
             // Endpoints always ask for authorization, so without an authority every request is let through.
+            var open = new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build();
+
             _ = builder.Services.AddAuthorizationBuilder()
-                .SetDefaultPolicy(new AuthorizationPolicyBuilder().RequireAssertion(_ => true).Build());
+                .SetDefaultPolicy(open)
+                .AddPolicy(AuthorizationPolicies.WriteReviews, open);
         }
 
         #endregion Authentication

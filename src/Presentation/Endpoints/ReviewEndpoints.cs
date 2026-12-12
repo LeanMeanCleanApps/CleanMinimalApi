@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+#if includeAuth
+using Presentation.Authentication;
+#endif
 using Presentation.Requests;
 using Commands = Application.Reviews.Commands;
 using Entities = Application.Reviews.Entities;
@@ -37,6 +40,9 @@ public static class ReviewEndpoints
 
         _ = root.MapPost("/", CreateReview)
             .WithName(nameof(CreateReview))
+#if includeAuth
+            .RequireAuthorization(AuthorizationPolicies.WriteReviews)
+#endif
             .Produces<Entities.Review>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -44,6 +50,9 @@ public static class ReviewEndpoints
 
         _ = root.MapDelete("/{id:guid}", DeleteReview)
             .WithName(nameof(DeleteReview))
+#if includeAuth
+            .RequireAuthorization(AuthorizationPolicies.WriteReviews)
+#endif
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -51,6 +60,9 @@ public static class ReviewEndpoints
 
         _ = root.MapPut("/{id:guid}", UpdateReview)
             .WithName(nameof(UpdateReview))
+#if includeAuth
+            .RequireAuthorization(AuthorizationPolicies.WriteReviews)
+#endif
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)

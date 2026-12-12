@@ -9,6 +9,7 @@
 #if (includeAuth)
 
 # Paste a JWT bearer token here and uncomment the Authorization headers below.
+# Creating, changing or deleting a review needs a token with the reviews.write scope.
 # @token = eyJ...
 #endif
 
