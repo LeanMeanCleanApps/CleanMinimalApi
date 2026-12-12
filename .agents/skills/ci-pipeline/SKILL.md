@@ -15,7 +15,7 @@ One workflow, `.github/workflows/build-pipeline.yml`, runs on every pull request
 | --- | --- | --- |
 | Build | `dotnet format --verify-no-changes`, `docker build` of the runtime image, `dotnet pack` of the template, the report action's own tests | Style, a warning, a build error, or a template package over 1 MB |
 | Test | Runs every test project inside the Dockerfile's `test` stage, reports results and coverage, then installs the packed template, generates a solution (its restore post action restores the `.slnx`), checks its format, tests it and checks it has `.github/workflows/ci.yml`, then does the same with `--include-auth` where the template has it | A failing test, coverage under 95%, or a template that doesn't generate, format and pass |
-| Static Analysis (actions, csharp) | CodeQL `security-and-quality` on the workflows and the C# | A finding of medium severity or higher |
+| Static Analysis (actions, csharp) | CodeQL `security-and-quality` on the workflows and the C#, which it builds first | A finding of medium severity or higher |
 | Dependency Review | New or updated packages on a pull request | A high or critical vulnerability, or a licence other than MIT, Apache-2.0 or BSD |
 | Container Scan | Starts the image and calls it, then Trivy scans the image and the Dockerfile and compose config | The smoke test fails, or a fixable high or critical finding |
 | Summary | Posts one comment on the pull request with a row per check, built by `.github/actions/pipeline-report` | Any check above failed |
@@ -31,6 +31,8 @@ A first job, Changes, sorts the files a pull request or push touched with `dorny
 | Only repository documents: `README.md`, the community files, the issue forms and the settings files in `.github/` | Static Analysis |
 
 The Summary always runs, and shows a job the change didn't need as not run. A skipped job counts as passed for its required check. Scheduled and manual runs run everything. Static Analysis scans the workflows and the C# on every run, because the code scanning rule on `main` expects CodeQL results for both and fails a pull request that skipped either. The two lists in the Changes job name what's safe to skip, so a file nobody listed counts as code.
+
+Static Analysis builds the C# before CodeQL reads it. Without a build, CodeQL can't see the code inside a template's `#if` blocks, so where the authorization sits in one it reports the endpoints as open. A build also scans what source generators write into `obj`, and CodeQL can't leave a path out of a C# scan, so the Filter Generated Code step removes those results before they're uploaded.
 
 Actions from GitHub (`actions/*` and `github/*`) are referenced by their major version tag. Actions from anyone else are pinned to a commit SHA with the version in a comment beside it, because the CodeQL scan of the workflows reports an unpinned third-party action. Dependabot keeps both up to date.
 
@@ -48,6 +50,7 @@ A copy made with GitHub's "Use this template" gets this workflow with no secrets
 - Skip, disable or mark a test as skipped to get green.
 - Lower `COVERAGE_THRESHOLD`, raise `TEMPLATE_MAX_SIZE`, or relax a severity to pass.
 - Rename a job without updating the repository's required checks.
+- Add a pattern to the Filter Generated Code step to hide a finding. It only ever names `obj`, which holds no code we wrote.
 - Add a path to the lists in the Changes job to get a failing job skipped. A path only goes there when nothing the skipped jobs check can read it.
 - Add a step that needs an account, a paid service or a secret to pass on a fresh copy.
 - Push an empty commit to re-run CI. Re-run the job from the Actions page.
