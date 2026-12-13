@@ -13,7 +13,11 @@ Every async call that can be cancelled is given the token of the request that st
 
 | Layer | Where the token comes from |
 | --- | --- |
+<!--#if (lambda) -->
 | Presentation | The framework: an endpoint or tool parameter, `HttpContext.RequestAborted`, or (in Lambda) a source built from `context.RemainingTime` |
+<!--#else -->
+| Presentation | The framework: an endpoint or tool parameter, or `HttpContext.RequestAborted` |
+<!--#endif -->
 | Application | `Handle(request, cancellationToken)` |
 | Infrastructure | The last parameter of every repository method, passed to every EF Core `...Async` call |
 

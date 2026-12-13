@@ -15,7 +15,7 @@ Where the comments end up:
 
 | Comment on | Shows up as |
 | --- | --- |
-| Application request properties and entity record `<param>` tags | Schema and field descriptions (OpenAPI, GraphQL) |
+| Application request properties and entity record `<param>` tags | Schema and field descriptions |
 | Endpoint or tool `<summary>`, `<remarks>`, `<param>`, `<response>` | Operation summary, description, parameter text and response codes |
 | Request model `<example>` | The example value in the API reference |
 
