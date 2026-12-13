@@ -17,7 +17,7 @@ The five templates share everything except the Presentation layer. A shared chan
 | `tests/Application.Tests.Unit`, `tests/Infrastructure.Tests.Integration` | `tests/Presentation.Tests.*` |
 | Every skill whose `scope` is `shared`, `repository` or `maintainer` | Skills whose `scope` is `presentation` |
 | `AGENTS.md`, except the Presentation rows and the presentation skills | Those rows |
-| `.github/workflows`, `.github/actions`, community files, `Directory.Build.props`, `.editorconfig` | `.template.config/`, `README.md`, `NUGET.md` |
+| `.github/workflows`, `.github/actions`, community files, `Directory.Build.props`, `BannedSymbols.txt`, `.editorconfig` | `.template.config/`, `README.md`, `NUGET.md` |
 
 | Template | Repository and namespace |
 | --- | --- |

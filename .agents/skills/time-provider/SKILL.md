@@ -9,7 +9,7 @@ metadata:
 
 ## The rule
 
-Nothing reads the clock directly. Code that needs the time takes `TimeProvider` through its constructor and calls `GetUtcNow()`. Production gets `TimeProvider.System`, registered with `TryAddSingleton` in `AddInfrastructure` only. The system clock is an outside dependency, and Infrastructure owns those; Application only uses the abstract `TimeProvider`, which is part of .NET and needs no package. Every host calls `AddInfrastructure`, and `TryAdd` lets a host or test register its own clock first. Tests pass a `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`) set to a fixed moment, so every date is known in advance.
+Nothing in `src` reads the clock directly, and the build enforces it: `BannedSymbols.txt` lists `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now` and `DateTimeOffset.UtcNow`, and the BannedApiAnalyzers package fails the build (RS0030) when code in `src` uses one. Code that needs the time takes `TimeProvider` through its constructor and calls `GetUtcNow()`. Production gets `TimeProvider.System`, registered with `TryAddSingleton` in `AddInfrastructure` only. The system clock is an outside dependency, and Infrastructure owns those; Application only uses the abstract `TimeProvider`, which is part of .NET and needs no package. Every host calls `AddInfrastructure`, and `TryAdd` lets a host or test register its own clock first. Tests pass a `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`) set to a fixed moment, so every date is known in advance.
 
 Times are stored and compared in UTC. Two things read the clock today. The repository stamps `DateCreated` and `DateModified` on writes, and `LoggingBehaviour` times each request with `GetTimestamp()` and `GetElapsedTime()`.
 
@@ -49,7 +49,7 @@ updatedReview.DateModified.ShouldBe(this.database.TimeProvider.GetUtcNow().UtcDa
 
 ## Don't
 
-- Call `DateTime.Now`, `DateTime.UtcNow` or `DateTimeOffset.UtcNow` in `src`.
+- Suppress RS0030 or take a line out of `BannedSymbols.txt` to read the clock directly.
 - Read the time more than once in one operation.
 - Store local times.
 - Assert a date with a tolerance ("within a second of now"). Fix the clock and assert the exact value.
@@ -59,6 +59,6 @@ The one exception, in a solution with authentication, is the tests that create a
 ## Check
 
 ``` bash
-grep -rn "DateTime.UtcNow\|DateTime.Now\|DateTimeOffset.UtcNow" src   # expect no output
+dotnet build                                      # RS0030 names any direct clock read in src
 dotnet test tests/Infrastructure.Tests.Integration
 ```

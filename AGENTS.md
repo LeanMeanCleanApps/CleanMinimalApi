@@ -52,9 +52,8 @@ Not set. Replace this line with where your team plans work, such as a GitHub pro
 
 ## Rules that fail a change
 
-- The build has zero warnings. `TreatWarningsAsErrors`, `latest-recommended` analysers and `.editorconfig` style are all enforced by the build.
+- The build has zero warnings. `TreatWarningsAsErrors`, `latest-recommended` analysers and `.editorconfig` style are all enforced by the build, and so are `_ =` for unused results and no `DateTime.Now` or `DateTime.UtcNow` in `src`.
 - Line coverage stays at or above 95%.
-- The house style holds: `this.` on members, `using` directives inside the file-scoped namespace, `_ =` for unused results, `#region` blocks for long classes. See `csharp-house-style`.
 - Dependencies point inwards: Presentation and Infrastructure depend on Application, never the other way. See `clean-architecture-layers`.
 - Package versions live in `Directory.Packages.props`, never in a project file.
 
