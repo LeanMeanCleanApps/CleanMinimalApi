@@ -9,19 +9,17 @@ metadata:
 
 ## The rule
 
-<!--#if (templateKey == "lambda") -->
-This function has no appsettings files or environments. Its startup builds configuration from environment variables alone, so the same keys are set as `ConnectionStrings__MovieReviews` and `Database__SeedSampleData`, and the defaults live in `Startup`.
-<!--#else -->
 Settings come from `appsettings.json`, then `appsettings.<environment>.json`, then environment variables (`Section__Key`). The base file holds safe defaults for anywhere; the environment files hold what's only true for that environment.
+
+<!--#if (lambda) -->
+The Lambda template has no appsettings files or environments. Its startup builds configuration from environment variables alone, so the same keys are set as `ConnectionStrings__MovieReviews` and `Database__SeedSampleData`, and the defaults live in `Startup`.
 <!--#endif -->
 
-<!--#if (templateKey != "lambda") -->
 | Environment | Set by | Used for |
 | --- | --- | --- |
 | `Development` | `launchSettings.json` (`DOTNET_ENVIRONMENT=Development`) | `dotnet run` on a developer machine: console logs, sample data on |
 | `docker` | `docker-compose.yml` | `docker compose up`: telemetry over OTLP through the collector to the Aspire dashboard, database in `/app/data`, sample data on |
-| anything else | the host, or `Production`, the image's default | Real deployments: base settings only, sample data off, HSTS on. The app refuses to start here without authentication unless `Authentication:AllowAnonymous` is true (`security-defaults`) |
-<!--#endif -->
+| anything else | the host, or `Production`, the image's default | Real deployments: base settings only, sample data off, HSTS on. The web templates refuse to start here without authentication unless `Authentication:AllowAnonymous` is true (`security-defaults`) |
 
 Settings that exist today:
 
@@ -29,16 +27,13 @@ Settings that exist today:
 | --- | --- |
 | `ConnectionStrings:MovieReviews` | SQLite connection string. `Data Source=Name;Mode=Memory;Cache=Shared` keeps everything in memory. |
 | `Database:SeedSampleData` | Seed sample data into an empty database (`sample-data`). |
-<!--#if (templateKey == "mcp") -->
-| `Authentication:Authority`, `Authentication:Audience` | Only in a solution created with `--include-auth`: turn on token authentication (`optional-token-auth`). |
-| `Authentication:Scopes` | Only with `--include-auth`: the scopes published in the protected resource metadata, starting with the `reviews.write` scope the write tools need. |
-<!--#elseif (templateKey != "lambda") -->
+<!--#if (mcp) -->
+| `Authentication:Authority`, `Authentication:Audience` | Only in a solution created with `--include-auth`: turn on token authentication (`optional-token-auth`). MCP also has `Authentication:Scopes`, published in its protected resource metadata, which starts with the `reviews.write` scope its write tools need. |
+<!--#else -->
 | `Authentication:Authority`, `Authentication:Audience` | Only in a solution created with `--include-auth`: turn on token authentication (`optional-token-auth`). |
 <!--#endif -->
-<!--#if (templateKey != "lambda") -->
-| `Authentication:AllowAnonymous` | Let a deployed environment run without authentication on purpose (`security-defaults`). Off by default. |
-| `RateLimiting:PermitLimit`, `RateLimiting:Window` | Only in a solution created with `--include-rate-limiting`: requests each client IP address may make in each window. `0`, the default, leaves the limiter off (`security-defaults`). |
-<!--#endif -->
+| `Authentication:AllowAnonymous` | Web templates only: let a deployed environment run without authentication on purpose (`security-defaults`). Off by default. |
+| `RateLimiting:PermitLimit`, `RateLimiting:Window` | Web templates, only in a solution created with `--include-rate-limiting`: requests each client IP address may make in each window. `0`, the default, leaves the limiter off (`security-defaults`). |
 | `Serilog:*` | Logging (`logging-and-telemetry`). |
 
 ## Steps

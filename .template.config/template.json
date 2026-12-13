@@ -95,6 +95,21 @@
     }
   },
   "symbols": {
+    "graphql": {
+      "type": "computed",
+      "value": "false",
+      "description": "Which template this is, for the lines in the shared skills that only one template keeps. True only in the GraphQL template."
+    },
+    "mcp": {
+      "type": "computed",
+      "value": "false",
+      "description": "True only in the Model Context Protocol template."
+    },
+    "lambda": {
+      "type": "computed",
+      "value": "false",
+      "description": "True only in the Lambda Function template."
+    },
     "authorName": {
       "type": "parameter",
       "datatype": "string",
@@ -182,13 +197,6 @@
             "value": "\""
           }
         ]
-      }
-    },
-    "templateKey": {
-      "type": "generated",
-      "generator": "constant",
-      "parameters": {
-        "value": "minimalapi"
       }
     },
     "HostIdentifier": {

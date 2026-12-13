@@ -33,9 +33,7 @@ Times are stored and compared in UTC. Two things read the clock today. The repos
 - Store local times.
 - Assert a date with a tolerance ("within a second of now"). Fix the clock and assert the exact value.
 
-<!--#if (templateKey != "lambda") -->
-The one exception, in a solution with authentication, is the tests that create a token for the real JWT handler, which checks expiry against the system clock (`AuthenticationTests.cs` and `DevelopmentTokenTests.cs` in `tests/Presentation.Tests.Integration/Authentication`).
-<!--#endif -->
+The one exception, in a solution with authentication, is the tests that create a token for the real JWT handler, which checks expiry against the system clock (`AuthenticationTests.cs` and `DevelopmentTokenTests.cs` in `tests/Presentation.Tests.Integration/Authentication`, in the templates that have token authentication).
 
 ## Check
 

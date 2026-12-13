@@ -14,12 +14,11 @@ Every list is paged with an offset and a limit, and no endpoint returns an unbou
 Lists return summaries (`MovieSummary`, `AuthorSummary`) worked out in SQL, not full entities with their children. A by-id query returns the full entity with all its children. That is a deliberate limit of the sample data model: when a parent can have many children, return its summary and page the children through their own list query instead.
 
 When one response holds a page of parents and each one needs its children, ask for the children of the whole page in one trip with `GetReviewsForMoviesQuery` or `GetReviewsForAuthorsQuery`. They take at most `Paging.MaxLimit` ids, which is one page, and return an entry for every id.
-<!--#if (templateKey == "graphql") -->
-The DataLoaders use them.
-<!--#elseif (templateKey == "mcp") -->
-The tools use them for `includeReviews`.
+
+<!--#if (graphql || mcp) -->
+This presentation layer uses them to load the children of a page.
 <!--#else -->
-Nothing calls them yet, because lists return summaries and a by-id query loads its children with the parent. Use them when a response needs the children of a whole page.
+This API doesn't call them, because its lists return summaries and a by-id query loads its children with the parent. They stay in Application for presentation layers that need them.
 <!--#endif -->
 
 ## Steps

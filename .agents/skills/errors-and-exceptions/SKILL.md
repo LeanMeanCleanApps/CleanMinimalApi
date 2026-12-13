@@ -17,7 +17,7 @@ Application signals failure by throwing; it never returns error codes or result 
 | Something referenced doesn't exist | The handler | `NotFoundException` (`src/Application/Common/Exceptions/NotFoundException.cs`) |
 | Anything else | Wherever | Left alone; the presentation layer reports it as an unexpected error |
 
-The presentation layer maps each exception to its own shape in one place (`api-conventions`). Messages are written for the caller and never include stack traces or internal details.
+The presentation layer maps each exception to its own shape in one place (in a web API, an `IExceptionHandler` writing RFC 9457 problem details). Messages are written for the caller and never include stack traces or internal details.
 
 `LoggingBehaviour` logs validation failures and not found as `Information`, because the caller got an answer. The presentation layer's handler logs anything unexpected as `Error`, with the exception, in the same place it reports it (`logging-and-telemetry`).
 

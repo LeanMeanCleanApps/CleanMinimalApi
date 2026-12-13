@@ -16,13 +16,11 @@ There are two kinds of data, and they never mix.
 | Sample data | `src/Infrastructure/Databases/MovieReviews/Extensions/MovieReviewsDbContextExtensions.cs` (`AddData`) | Local runs, Docker and the presentation integration tests | 15 authors, 50 movies, 150 reviews from Bogus with a fixed seed |
 | Test data | `tests/Infrastructure.Tests.Integration/Databases/MovieReviews/Extensions/MovieReviewsCollectionData.cs` (`AddTestData`) | Repository tests | A handful of hand-written rows named "One", "Two", "Three" so assertions can find them |
 
-Sample data is only added when `Database:SeedSampleData` is `true` 
-<!--#if (templateKey == "lambda") -->
-(on only in `docker-compose.yml`)
+<!--#if (lambda) -->
+Sample data is only added when `Database:SeedSampleData` is `true` (on in `appsettings.Development.json` and `appsettings.docker.json`, off in `appsettings.json`; Lambda turns it on only in `docker-compose.yml`) and the database is empty. A deployed copy never starts with fake data.
 <!--#else -->
-(on in `appsettings.Development.json` and `appsettings.docker.json`, off in `appsettings.json`)
+Sample data is only added when `Database:SeedSampleData` is `true` (on in `appsettings.Development.json` and `appsettings.docker.json`, off in `appsettings.json`) and the database is empty. A deployed copy never starts with fake data.
 <!--#endif -->
-and the database is empty. A deployed copy never starts with fake data.
 
 ## Steps
 

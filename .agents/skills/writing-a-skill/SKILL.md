@@ -19,11 +19,7 @@ Frontmatter:
 | --- | --- |
 | `name` | Lowercase letters, digits and hyphens, at most 64 characters, the same as the folder |
 | `description` | One line in double quotes, under 150 characters, starting "Use when" and naming the situations that should load it. Every agent reads every description in every session, so keep it short |
-<!--#if (false) -->
 | `metadata.scope` | `shared` (the same in every Lean Mean Clean Apps template), `presentation` (this presentation layer only), or, in the template repositories only, `repository` and `maintainer`. Skills you add for your own features can use `shared` |
-<!--#else -->
-| `metadata.scope` | `shared` (not tied to one layer) or `presentation` (this presentation layer only). Skills you add for your own features can use `shared` |
-<!--#endif -->
 
 The body uses the same sections every time: **The rule**, **Steps**, **Example** (the pattern in a sentence, then the path of a real file that shows it), **Don't** (mistakes we've actually made), **Check** (commands that prove it). Keep it under 500 lines; move long material into a `references/` folder beside `SKILL.md`.
 
