@@ -33,26 +33,9 @@ Behaviours run in the order they're registered. The first one registered is the 
 
 ## Example
 
-```csharp
-// src/Application/DependencyInjection.cs
-_ = services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly(), ServiceLifetime.Transient);
-
-_ = services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
-_ = services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
-```
-
-```csharp
-// src/Application/Common/Behaviours/ValidationBehaviour.cs
-public class ValidationBehaviour<TMessage, TResponse>(IEnumerable<IValidator<TMessage>> validators) : IPipelineBehavior<TMessage, TResponse>
-    where TMessage : IMessage
-{
-    public async ValueTask<TResponse> Handle(TMessage message, MessageHandlerDelegate<TMessage, TResponse> next, CancellationToken cancellationToken)
-    {
-        // ... throws ValidationException when any validator fails
-        return await next(message, cancellationToken);
-    }
-}
-```
+- Registration and behaviour order: `AddApplication` in `src/Application/DependencyInjection.cs`.
+- A behaviour that can stop a request: `src/Application/Common/Behaviours/ValidationBehaviour.cs`, tested in `tests/Application.Tests.Unit/Common/Behaviours/ValidationBehaviourTests.cs`.
+- A behaviour that wraps every request: `src/Application/Common/Behaviours/LoggingBehaviour.cs`.
 
 ## Don't
 

@@ -30,32 +30,14 @@ Scalar is set up in `WebApplicationExtensions.ConfigureApplication` with the tit
 
 ## Example
 
-```csharp
-// src/Presentation/Extensions/WebApplicationBuilderExtensions.cs
-_ = builder.Services.AddOpenApi(options =>
-{
-    _ = options.AddDocumentTransformer<DocumentInfoTransformer>();
+Pattern first: the document is built once with `AddOpenApi`, changed only through transformers, and Scalar reads it from `MapOpenApi`.
 
-    // Only with --include-auth.
-    if (authentication.Enabled)
-    {
-        _ = options.AddDocumentTransformer<BearerSecurityTransformer>();
-        _ = options.AddOperationTransformer<BearerSecurityTransformer>();
-    }
-});
-```
-
-```csharp
-// src/Presentation/Extensions/WebApplicationExtensions.cs
-_ = app.MapOpenApi();
-_ = app.MapScalarApiReference(options => options
-    .WithTitle("CleanMinimalApi API")
-    .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient)
-    .HideDeveloperTools()
-    .DisableAgent()
-    .DisableMcp()
-    .DisableTelemetry());
-```
+| What | Where |
+| --- | --- |
+| Registering the document and its transformers | `AddOpenApi` in `src/Presentation/Extensions/WebApplicationBuilderExtensions.cs` |
+| The title, version and description | `src/Presentation/OpenApi/DocumentInfoTransformer.cs` |
+| The bearer security scheme (only with `--include-auth`) | `src/Presentation/OpenApi/BearerSecurityTransformer.cs` |
+| Scalar's options | `MapScalarApiReference` in `src/Presentation/Extensions/WebApplicationExtensions.cs` |
 
 ## Don't
 

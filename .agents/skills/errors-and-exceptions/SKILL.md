@@ -34,24 +34,10 @@ The presentation layer maps each exception to its own shape in one place (in a w
 
 ## Example
 
-```csharp
-// src/Application/Reviews/Commands/UpdateReview/UpdateReviewHandler.cs
-var review = await reviewsRepository.UpdateReview(request.Id, request.Stars, request.Text, cancellationToken);
+- A missing item from a read or an update: `NotFoundException.ThrowIfNull(review, EntityType.Review);` in `src/Application/Reviews/Commands/UpdateReview/UpdateReviewHandler.cs`.
+- A missing parent checked before a write: `NotFoundException.Throw(EntityType.Author);` in `src/Application/Reviews/Commands/CreateReview/CreateReviewHandler.cs`.
 
-NotFoundException.ThrowIfNull(review, EntityType.Review);
-
-return review;
-```
-
-```csharp
-// src/Application/Reviews/Commands/CreateReview/CreateReviewHandler.cs
-if (!await authorsRepository.AuthorExists(request.AuthorId, cancellationToken))
-{
-    NotFoundException.Throw(EntityType.Author);
-}
-```
-
-`Throw` is marked `[DoesNotReturn]` and `ThrowIfNull` is marked `[NotNull]`, so the compiler knows the value isn't null afterwards and nullable warnings stay quiet.
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

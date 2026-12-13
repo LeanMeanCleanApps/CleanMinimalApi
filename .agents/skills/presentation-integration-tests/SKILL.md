@@ -32,42 +32,15 @@ Responses are read with the `Deserialize<T>()` helper in `Extensions/JsonSeriali
 
 ## Example
 
-```csharp
-// tests/Presentation.Tests.Integration/Endpoints/ReviewEndpointTests.cs
-[Fact]
-public async Task CreateReview_ShouldReturn_ValidationProblem()
-{
-    // Arrange
-    using var client = this.application.CreateClient();
-    var json = (new { Stars = 0, AuthorId = Guid.Empty, MovieId = Guid.Empty }).Serialize();
-    using var content = new StringContent(json, Encoding.UTF8, "application/json");
+Pattern first: each test creates a client from the shared application, sends a real request, reads the body with the shared JSON helpers and checks the status code and the body.
 
-    // Act
-    using var response = await client.PostAsync("/api/reviews", content);
-    var result = (await response.Content.ReadAsStringAsync()).Deserialize<ValidationProblemDetails>();
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
-    // Assert
-    response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-    _ = result.ShouldNotBeNull();
-    result.Errors["Stars"].ShouldBe(["A star rating must be between 1 and 5."]);
-}
-```
-
-```csharp
-// tests/Presentation.Tests.Integration/Authentication/AuthenticationTests.cs (only with --include-auth)
-private readonly MinimalApiApplication application = new(
-    settings: new Dictionary<string, string?>
-    {
-        ["Authentication:Authority"] = Authority,
-        ["Authentication:Audience"] = Audience
-    },
-    configureServices: services => services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
-    {
-        options.Configuration = new OpenIdConnectConfiguration { Issuer = Authority };
-        options.TokenValidationParameters.IssuerSigningKey = SigningKey;
-        options.TokenValidationParameters.ValidIssuer = Authority;
-    }));
-```
+| What | Where |
+| --- | --- |
+| A validation failure returning `400` | `CreateReview_ShouldReturn_ValidationProblem` in `tests/Presentation.Tests.Integration/Endpoints/ReviewEndpointTests.cs` |
+| Success, not found and the other status codes | The rest of the tests in `tests/Presentation.Tests.Integration/Endpoints` |
+| Settings and a signing key for tests with tokens (only with `--include-auth`) | The `application` field in `tests/Presentation.Tests.Integration/Authentication/AuthenticationTests.cs` |
 
 ## Don't
 
