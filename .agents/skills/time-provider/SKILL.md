@@ -22,30 +22,9 @@ Times are stored and compared in UTC. Two things read the clock today. The repos
 
 ## Example
 
-```csharp
-// src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs
-public async Task<ApplicationReview?> UpdateReview(Guid id, int stars, string? text, CancellationToken cancellationToken)
-{
-    var now = this.timeProvider.GetUtcNow().UtcDateTime;
-
-    // The update is the existence check: no rows changed means there's no such review.
-    var updated = await this.context.Reviews
-        .Where(r => r.Id == id)
-        .ExecuteUpdateAsync(
-            setters => setters
-                .SetProperty(r => r.Stars, stars)
-                .SetProperty(r => r.Text, r => text ?? r.Text)
-                .SetProperty(r => r.DateModified, now),
-            cancellationToken);
-
-    return updated == 0 ? null : await this.GetReviewById(id, cancellationToken);
-}
-```
-
-```csharp
-// tests/Infrastructure.Tests.Integration/Databases/MovieReviews/EntityFrameworkMovieReviewsRepositoryTests.cs
-updatedReview.DateModified.ShouldBe(this.database.TimeProvider.GetUtcNow().UtcDateTime);
-```
+- Reading the clock once for a whole write: `UpdateReview` in `src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs`.
+- Asserting against the fixed clock: the `UpdateReview` tests in `tests/Infrastructure.Tests.Integration/Databases/MovieReviews/EntityFrameworkMovieReviewsRepositoryTests.cs`.
+- Moving the fake clock forward: `tests/Application.Tests.Unit/Common/Behaviours/LoggingBehaviourTests.cs`.
 
 ## Don't
 

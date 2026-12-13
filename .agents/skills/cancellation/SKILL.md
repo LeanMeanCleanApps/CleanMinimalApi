@@ -21,18 +21,11 @@ Every async call that can be cancelled is given the token of the request that st
 
 1. Add `CancellationToken cancellationToken` as the last parameter of any new async method.
 2. Pass it to `sender.Send(request, cancellationToken)`, to every repository call, and to every EF Core method (`ToListAsync`, `CountAsync`, `ExecuteUpdateAsync`, `SaveChangesAsync`).
-3. In tests, create a real token and assert it's the one that reached the mock (`unit-tests`):
+3. In tests, create a real token and assert it's the one that reached the mock (`unit-tests`).
 
-```csharp
-using var tokenSource = new CancellationTokenSource();
-var token = tokenSource.Token;
+## Example
 
-// Act
-var result = await handler.Handle(command, token);
-
-// Assert
-_ = await reviewsRepository.Received(1).UpdateReview(command.Id, command.Stars, command.Text, token);
-```
+Pattern first: a handler takes the token as its last parameter and hands it to every call it makes. Sample: `tests/Application.Tests.Unit/Reviews/Commands/UpdateReview/UpdateReviewHandlerTests.cs` creates a `CancellationTokenSource` and checks the repository received that exact token. The paths here are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

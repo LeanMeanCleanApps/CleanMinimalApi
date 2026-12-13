@@ -23,16 +23,7 @@ Mapperly reports unmapped members as `RMG` warnings, and warnings fail the build
 
 ## Example
 
-```csharp
-// src/Infrastructure/Databases/MovieReviews/Mapping/MovieReviewsMapper.cs
-[Mapper]
-internal partial class MovieReviewsMapper
-{
-    [MapperIgnoreSource(nameof(InfraMovie.DateCreated))]
-    [MapperIgnoreSource(nameof(InfraMovie.DateModified))]
-    public partial AppMovie ToDomain(InfraMovie movie);
-}
-```
+`src/Infrastructure/Databases/MovieReviews/Mapping/MovieReviewsMapper.cs` maps every database model to its Application entity, and ignores the audit dates the entities don't carry. Add a `partial` method there for a new model, in the same style. The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

@@ -25,26 +25,11 @@ When one response holds a page of parents and each one needs its children, ask f
 
 ## Example
 
-```csharp
-// src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs
-var totalCount = await movies.CountAsync(cancellationToken);
+- A paged, searchable query and its validator: `src/Application/Movies/Queries/GetMovies/`.
+- The repository side, counting before `Skip` and `Take` and projecting a summary in SQL: `GetMovies` in `src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs`.
+- The children of a whole page in one trip: `src/Application/Reviews/Queries/GetReviewsForMovies/`.
 
-var result = await movies
-    .OrderBy(m => m.Title)
-    .ThenBy(m => m.Id)
-    .Skip(page.Offset)
-    .Take(page.Limit)
-    .Select(m => new
-    {
-        m.Id,
-        m.Title,
-        ReviewCount = m.Reviews.Count,
-        AverageStars = m.Reviews.Average(r => (double?)r.Stars)
-    })
-    .ToListAsync(cancellationToken);
-
-return new([.. result.Select(m => new ApplicationMovieSummary(m.Id, m.Title, m.ReviewCount, RoundStars(m.AverageStars)))], page.Offset, page.Limit, totalCount);
-```
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

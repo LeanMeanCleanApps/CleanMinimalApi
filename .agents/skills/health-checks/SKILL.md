@@ -26,13 +26,7 @@ Both are anonymous and answer with plain text, because Docker, load balancers an
 
 ## Example
 
-```csharp
-// src/Infrastructure/DependencyInjection.cs
-public static IHealthChecksBuilder AddInfrastructureHealthChecks(this IHealthChecksBuilder builder, params string[] tags)
-{
-    return builder.AddDbContextCheck<MovieReviewsDbContext>("MovieReviewsDatabase", HealthStatus.Unhealthy, tags);
-}
-```
+The readiness check on the database is `AddInfrastructureHealthChecks` in `src/Infrastructure/DependencyInjection.cs`. A check for another dependency goes beside it, in the layer that owns the dependency, with the same tags.
 
 ## Don't
 

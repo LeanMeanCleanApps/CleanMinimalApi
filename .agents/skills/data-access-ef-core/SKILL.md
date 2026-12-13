@@ -29,34 +29,18 @@ One repository, `EntityFrameworkMovieReviewsRepository` in `src/Infrastructure/D
 
 ## Example
 
-```csharp
-// src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs
-public async Task<ApplicationReview?> UpdateReview(Guid id, int stars, string? text, CancellationToken cancellationToken)
-{
-    var now = this.timeProvider.GetUtcNow().UtcDateTime;
+Every case is a method in `src/Infrastructure/Databases/MovieReviews/EntityFrameworkMovieReviewsRepository.cs`. Copy the one that does the same job:
 
-    // The update is the existence check: no rows changed means there's no such review.
-    var updated = await this.context.Reviews
-        .Where(r => r.Id == id)
-        .ExecuteUpdateAsync(
-            setters => setters
-                .SetProperty(r => r.Stars, stars)
-                .SetProperty(r => r.Text, r => text ?? r.Text)
-                .SetProperty(r => r.DateModified, now),
-            cancellationToken);
+| Job | Copy |
+| --- | --- |
+| A paged, searchable list | `GetMovies` |
+| One entity with its children | `GetReviewById` |
+| An existence check for a handler | `AuthorExists` |
+| A create | `CreateReview` |
+| A set-based update that is its own existence check | `UpdateReview` |
+| A delete | `DeleteReview` |
 
-    return updated == 0 ? null : await this.GetReviewById(id, cancellationToken);
-}
-```
-
-```csharp
-if (!string.IsNullOrWhiteSpace(query))
-{
-    var pattern = ContainsPattern(query);
-
-    movies = movies.Where(m => EF.Functions.Like(m.Title, pattern, EscapeCharacter));
-}
-```
+Their tests are in `tests/Infrastructure.Tests.Integration/Databases/MovieReviews/EntityFrameworkMovieReviewsRepositoryTests.cs`. The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 
