@@ -9,18 +9,18 @@ metadata:
 
 ## The rule
 
-`.editorconfig` holds the style and the build enforces it (`EnforceCodeStyleInBuild`, `AnalysisLevel` `latest-recommended`, `TreatWarningsAsErrors`, all in `Directory.Build.props`). If the build is clean and `dotnet format --verify-no-changes` passes, the style is right. These are the parts that differ from most .NET code, so they're the ones people trip on.
+`.editorconfig` holds the style and the build enforces it (`EnforceCodeStyleInBuild`, `AnalysisLevel` `latest-recommended`, `TreatWarningsAsErrors`, all in `Directory.Build.props`). If the build is clean and `dotnet format --verify-no-changes` passes, the style is right. These are the parts that differ from most .NET code, so they're the ones people trip on. All of them fail the build except `#region`, which is style the build can't check.
 
 | Rule | Looks like |
 | --- | --- |
 | File-scoped namespace first, then `using` directives inside it | `namespace X.Y;` then `using Mediator;` |
 | Qualify members with `this.` | `this.context.Reviews`, `this.RuleFor(...)` |
-| Discard unused results with `_ =` | `_ = services.AddScoped<...>();` |
+| Discard unused results with `_ =` (IDE0058) | `_ = services.AddScoped<...>();`, `_ = result.ShouldNotBeNull();` |
 | `var` everywhere | `var result = ...` |
 | Braces on every `if`, Allman style | opening brace on its own line |
 | Block bodies for methods and constructors | no `=> expression` methods |
 | Primary constructors for injected services | `public class XHandler(IRepo repository)` |
-| `#region` to group long classes | `#region Authors` ... `#endregion Authors` |
+| `#region` to group long classes (style only) | `#region Authors` ... `#endregion Authors` |
 | Nullable reference types on | `string?` when null is a real value |
 | Collection expressions | `[.. result.Select(...)]`, `List<T> x = [];` |
 | Async methods return `ValueTask` in handlers, `Task` in repositories | as the interfaces declare |

@@ -1,0 +1,5 @@
+P:System.DateTime.Now;Read the time through TimeProvider (see the time-provider skill)
+P:System.DateTime.UtcNow;Read the time through TimeProvider (see the time-provider skill)
+P:System.DateTime.Today;Read the time through TimeProvider (see the time-provider skill)
+P:System.DateTimeOffset.Now;Read the time through TimeProvider (see the time-provider skill)
+P:System.DateTimeOffset.UtcNow;Read the time through TimeProvider (see the time-provider skill)

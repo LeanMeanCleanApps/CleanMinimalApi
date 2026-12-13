@@ -30,7 +30,7 @@ public class RateLimitingTests
         first.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
         second.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
         third.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
-        third.Headers.RetryAfter.ShouldNotBeNull();
+        _ = third.Headers.RetryAfter.ShouldNotBeNull();
     }
 
     [Fact]

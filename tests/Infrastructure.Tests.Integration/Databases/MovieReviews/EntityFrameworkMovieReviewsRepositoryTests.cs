@@ -235,7 +235,7 @@ public sealed class EntityFrameworkMovieReviewsRepositoryTests : IDisposable
     public async Task GetMovies_ShouldSort_TitlesIgnoringCase()
     {
         // Arrange
-        this.database.Context.Add(new Movie { Title = "aardvark" });
+        _ = this.database.Context.Add(new Movie { Title = "aardvark" });
         _ = await this.database.Context.SaveChangesAsync();
 
         var repository = this.database.Repository;
