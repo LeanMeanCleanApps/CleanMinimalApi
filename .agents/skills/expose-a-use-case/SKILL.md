@@ -1,6 +1,6 @@
 ---
 name: expose-a-use-case
-description: How to put an Application use case on a Minimal API endpoint - endpoint groups, static handler methods, TypedResults, Produces metadata, XML docs for Scalar, JSON source generation and tests. Use when adding or changing an endpoint in this Minimal API.
+description: "Use when adding or changing a Minimal API endpoint: putting a use case on it with TypedResults, Produces metadata and XML docs."
 metadata:
   scope: presentation
 ---

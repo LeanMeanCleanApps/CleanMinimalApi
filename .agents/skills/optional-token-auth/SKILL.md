@@ -1,6 +1,6 @@
 ---
 name: optional-token-auth
-description: How optional JWT bearer authentication works - left out unless the solution was created with --include-auth, every endpoint asks for authorization, the scope a write needs, the few that stay anonymous, and how to add it later. Use when protecting a new endpoint, asking for a scope, making one public, adding authentication to a solution without it, or changing authentication settings.
+description: "Use when protecting an endpoint, changing authentication or scopes, or adding JWT bearer auth to a solution made without it."
 metadata:
   scope: shared
 ---

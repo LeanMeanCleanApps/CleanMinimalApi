@@ -1,6 +1,6 @@
 ---
 name: security-findings
-description: How to handle CodeQL, Trivy, Dependency Review and secret scanning findings - fixing them, when a dismissal or .trivyignore entry is acceptable, and who decides. Use when a security check fails or a code scanning alert is raised.
+description: "Use when a CodeQL, Trivy, Dependency Review or secret scanning check fails, or a code scanning alert is raised."
 metadata:
   scope: repository
 ---

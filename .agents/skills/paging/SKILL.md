@@ -1,6 +1,6 @@
 ---
 name: paging
-description: Offset paging for every list (offset, limit, totalCount, Page of T), its defaults and limits, and stable ordering. Use when adding or changing anything that returns a list.
+description: "Use when adding or changing anything that returns a list: offset, limit, totalCount, Page of T, its limits and stable ordering."
 metadata:
   scope: shared
 ---

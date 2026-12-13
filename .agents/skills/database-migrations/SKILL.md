@@ -1,6 +1,6 @@
 ---
 name: database-migrations
-description: How to change the data model and add an EF Core migration for the SQLite database, including the namespace, folder and naming fixes the tools need. Use when adding a column, table, index or relationship.
+description: "Use when changing the data model: a new column, table, index or relationship and its EF Core migration for SQLite."
 metadata:
   scope: shared
 ---

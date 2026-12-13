@@ -1,6 +1,6 @@
 ---
 name: ci-for-your-solution
-description: How CI works in a solution made from this template - the ci.yml that dotnet new ships, the Build Pipeline a "Use this template" copy keeps, and how to add security scans or a container check, or move the pipeline to Azure Pipelines, GitLab or another CI system. Use when CI fails on a fresh solution, when adding a check, or when the engineer asks how to set up CI anywhere other than GitHub Actions.
+description: "Use when adding a check to this solution's CI, such as a security scan or container check, or moving it to another CI system."
 metadata:
   scope: shared
 ---

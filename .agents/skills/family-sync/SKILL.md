@@ -1,6 +1,6 @@
 ---
 name: family-sync
-description: How a shared change is carried to all five Lean Mean Clean Apps templates - which folders are shared, the namespace swap, opening the same branch everywhere, keeping repository and maintainer skills out of the package, and proving the copies match. Use when you have changed the Application or Infrastructure layers, their tests, shared skills, AGENTS.md, the pipeline or repository setup.
+description: "Use when a change to a shared folder or shared skill has to travel to all five Lean Mean Clean Apps templates."
 metadata:
   scope: maintainer
 ---

@@ -1,6 +1,6 @@
 ---
 name: branches-and-pull-requests
-description: Branch naming (feature/, fix/, chore/), how labels and release notes follow from the branch, the pull request template, and how changes get merged in the template repository. Use when creating a branch, writing a commit or opening a pull request.
+description: "Use when naming a branch, writing a commit message or opening a pull request in this template repository."
 metadata:
   scope: repository
 ---

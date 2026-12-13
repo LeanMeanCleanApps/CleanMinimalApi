@@ -1,6 +1,6 @@
 ---
 name: template-authoring
-description: How the dotnet new template is defined and packaged - .template.config/template.json and its two host files, sourceName replacement, symbols such as authorName and the include toggles, code that's left out when a toggle is off, short flags, the restore post action, what template/template.csproj packs, and how to test an install. Use when changing template options, the package contents or anything that affects generated solutions.
+description: "Use when changing .template.config, template.json, its symbols and include toggles, or how the template package is built."
 metadata:
   scope: maintainer
 ---

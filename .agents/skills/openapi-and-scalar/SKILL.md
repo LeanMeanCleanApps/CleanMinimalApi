@@ -1,6 +1,6 @@
 ---
 name: openapi-and-scalar
-description: How this Minimal API builds its OpenAPI document and serves the Scalar API reference - AddOpenApi, the document and operation transformers, the bearer scheme when authentication is on, the Scalar options, and the tests that read the generated document. Use when changing the API description, tags, security scheme, Scalar settings, or when the API reference looks wrong.
+description: "Use when changing the OpenAPI document, its transformers, the bearer security scheme or the Scalar API reference."
 metadata:
   scope: presentation
 ---

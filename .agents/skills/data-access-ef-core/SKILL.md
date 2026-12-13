@@ -1,6 +1,6 @@
 ---
 name: data-access-ef-core
-description: How the repository reads and writes the SQLite database with EF Core - scoped DbContext, no tracking by default, SQL projections for lists, set-based updates and deletes, and safe LIKE searches. Use when adding or changing a repository method or a query.
+description: "Use when adding or changing a repository method: SQLite with EF Core, no-tracking reads, projections and set-based updates."
 metadata:
   scope: shared
 ---

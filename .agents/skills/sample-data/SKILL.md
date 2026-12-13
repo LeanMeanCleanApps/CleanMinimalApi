@@ -1,6 +1,6 @@
 ---
 name: sample-data
-description: How the sample data is seeded with Bogus behind the Database:SeedSampleData setting, and how tests get their own fixed data. Use when changing seed data, adding a column that needs sample values, or writing tests that depend on known data.
+description: "Use when changing the Bogus seed data, adding a column that needs sample values, or writing tests that rely on known rows."
 metadata:
   scope: shared
 ---

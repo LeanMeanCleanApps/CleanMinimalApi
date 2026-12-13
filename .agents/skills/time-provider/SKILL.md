@@ -1,6 +1,6 @@
 ---
 name: time-provider
-description: How code reads the current time through TimeProvider instead of DateTime.UtcNow, where the system clock is registered, and how tests fix the clock with FakeTimeProvider. Use when code needs the current date or time, sets a created or modified date, or a test depends on time.
+description: "Use when code needs the current date or time: read it through TimeProvider, and fix it in tests with FakeTimeProvider."
 metadata:
   scope: shared
 ---

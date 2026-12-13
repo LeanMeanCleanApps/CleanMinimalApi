@@ -1,6 +1,6 @@
 ---
 name: health-checks
-description: How liveness and readiness are reported - the database readiness check from Infrastructure, /health/live and /health/ready, and the Docker HEALTHCHECK. Use when adding a dependency that should affect readiness or changing the health endpoints.
+description: "Use when changing /health/live or /health/ready, or adding a dependency that should make the app not ready."
 metadata:
   scope: shared
 ---

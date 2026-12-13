@@ -1,6 +1,6 @@
 ---
 name: security-defaults
-description: What this Minimal API does to be safe by default - the startup guard for deployed environments, the security response headers, optional rate limiting and where the other protections live. Use when adding a response header, turning on or tuning rate limiting, changing security middleware, or asked whether the app is safe to deploy.
+description: "Use when adding a response header, rate limiting or other protection, or checking what this Minimal API does to stay safe."
 metadata:
   scope: presentation
 ---

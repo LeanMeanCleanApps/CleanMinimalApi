@@ -1,6 +1,6 @@
 ---
 name: logging-and-telemetry
-description: How this solution logs with Serilog and sends traces, metrics and logs with OpenTelemetry over OTLP - source-generated log messages, levels, the span every use case gets, and the collector and Aspire dashboard in Docker Compose. Use when adding a log line, span, metric or tag, changing log levels or where telemetry goes, or reading logs and traces locally.
+description: "Use when adding a log line, span, metric or tag, changing log levels or where telemetry goes, or reading logs and traces locally."
 metadata:
   scope: shared
 ---

@@ -1,6 +1,6 @@
 ---
 name: configuration-and-environments
-description: How settings are layered with appsettings files and environment variables, what the Development and docker environments are, and how to add a new setting. Use when adding configuration, a connection string or environment-specific behaviour.
+description: "Use when adding a setting, connection string or environment variable, or changing how appsettings files and environments layer."
 metadata:
   scope: shared
 ---

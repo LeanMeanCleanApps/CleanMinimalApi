@@ -1,6 +1,6 @@
 ---
 name: writing-a-skill
-description: How to add or change a skill in .agents/skills - the open SKILL.md format, the house layout (rule, steps, example, don't, check), scope metadata, size limits, and keeping skills current as features are built on this solution. Use when a skill is missing, wrong or out of date, when you build a feature that adds a new pattern, or when the way we do something changes.
+description: "Use when a skill is missing, wrong or out of date, or when you build a feature with a pattern others will repeat."
 metadata:
   scope: shared
 ---
@@ -18,7 +18,7 @@ Frontmatter:
 | Field | Rules |
 | --- | --- |
 | `name` | Lowercase letters, digits and hyphens, at most 64 characters, the same as the folder |
-| `description` | What it covers, then "Use when..." with the situations that should load it. At most 1,024 characters |
+| `description` | One line in double quotes, under 150 characters, starting "Use when" and naming the situations that should load it. Every agent reads every description in every session, so keep it short |
 | `metadata.scope` | `shared` (the same in every Lean Mean Clean Apps template), `presentation` (this presentation layer only), or, in the template repositories only, `repository` and `maintainer`. Skills you add for your own features can use `shared` |
 
 The body uses the same sections every time: **The rule**, **Steps**, **Example** (the pattern in a sentence, then the path of a real file that shows it), **Don't** (mistakes we've actually made), **Check** (commands that prove it). Keep it under 500 lines; move long material into a `references/` folder beside `SKILL.md`.
@@ -28,7 +28,7 @@ The body uses the same sections every time: **The rule**, **Steps**, **Example**
 1. Look for an existing skill first; extend it rather than adding a near-duplicate.
 2. Write the skill from the code as it is. Point at real files by path instead of pasting them. Add a snippet only when no single file shows the point, and keep it to 10 lines or fewer.
 3. Point to related skills by name in backticks (`testing`) instead of repeating them.
-4. Add it to the skills table in `AGENTS.md` with a one-line "Use it when you...".
+4. Add it to the skills index in `CLAUDE.md` with a one-line "Use it when you...". Claude Code finds skills through that index.
 5. Check the format against the table above: the name matches the folder, the description says when to use it, and the file opens with the `---` frontmatter block.
 
 ## Don't

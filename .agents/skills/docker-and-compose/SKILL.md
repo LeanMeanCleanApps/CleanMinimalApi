@@ -1,6 +1,6 @@
 ---
 name: docker-and-compose
-description: How the Dockerfile builds, tests and publishes the solution, how the runtime image runs (non-root, /app/data volume, HEALTHCHECK), and what docker-compose starts. Use when changing the Dockerfile, the compose file or how the app runs in a container.
+description: "Use when changing the Dockerfile, docker-compose.yml or how the app runs in a container, including its volume and health check."
 metadata:
   scope: shared
 ---

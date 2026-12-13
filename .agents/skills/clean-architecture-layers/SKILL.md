@@ -1,6 +1,6 @@
 ---
 name: clean-architecture-layers
-description: The dependency rule and what belongs in each layer (Application, Infrastructure, Presentation) of this Clean Architecture solution. Use when deciding where new code goes, adding a project reference, or reviewing a change that crosses layers.
+description: "Use when unsure which layer new code belongs in, or before adding a project reference between Application, Infrastructure and Presentation."
 metadata:
   scope: shared
 ---

@@ -1,6 +1,6 @@
 ---
 name: docs-and-voice
-description: Where documentation lives (README, docs/RUN.md, the Lean Mean Clean Apps docs site) and the house voice - professional with a dry sense of humour, Australian spelling, humour in prose but never in steps, commands or tables. Use when writing a README, docs page, release note, issue reply or pull request description.
+description: "Use when writing a README, docs page or release note, in the house voice with Australian spelling."
 metadata:
   scope: repository
 ---

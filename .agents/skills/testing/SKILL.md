@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Which tests a change needs and how to write them - unit tests with xUnit, Shouldly and NSubstitute, integration tests against a real SQLite database, and the 95% line coverage gate. Use when writing, reviewing or fixing any test, or when coverage fails.
+description: "Use for every change with code: which tests it needs, how unit and integration tests are written here, and the 95% coverage gate."
 metadata:
   scope: shared
 ---

@@ -1,6 +1,6 @@
 ---
 name: validation
-description: How request validation works with FluentValidation and the ValidationBehaviour pipeline, including message wording and the shared paging rules. Use when adding or changing a validator, or when a request needs a new rule.
+description: "Use when adding or changing a FluentValidation validator or rule, its message wording, or the shared paging rules."
 metadata:
   scope: shared
 ---

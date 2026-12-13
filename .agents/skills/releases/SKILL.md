@@ -1,6 +1,6 @@
 ---
 name: releases
-description: The monthly release of the template - the 1st-of-the-month schedule, the Release Check that skips a month with no changes, the Publish job (SBOM, attestation, NuGet push, GitHub release), version numbers, dry runs and out-of-cycle releases. Use when preparing for a release, rehearsing one, releasing out of cycle, or working out why a release did or didn't happen.
+description: "Use when working on the monthly release: the schedule, Release Check, Publish job, version numbers and dry runs."
 metadata:
   scope: repository
 ---

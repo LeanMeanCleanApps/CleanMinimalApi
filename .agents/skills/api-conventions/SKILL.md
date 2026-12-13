@@ -1,6 +1,6 @@
 ---
 name: api-conventions
-description: The REST conventions for this API - plural lowercase routes, status codes per operation, problem details for errors, JSON casing and paging parameters. Use when choosing a route, a status code or a response shape.
+description: "Use when choosing a route, status code or response shape for this Minimal API: plural lowercase routes and problem details."
 metadata:
   scope: presentation
 ---
