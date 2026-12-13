@@ -27,7 +27,7 @@ The body uses the same sections every time: **The rule**, **Steps**, **Example**
 
 1. Look for an existing skill first; extend it rather than adding a near-duplicate.
 2. Write the skill from the code as it is. Point at real files by path instead of pasting them. Add a snippet only when no single file shows the point, and keep it to 10 lines or fewer.
-3. Point to related skills by name in backticks (`unit-tests`) instead of repeating them.
+3. Point to related skills by name in backticks (`testing`) instead of repeating them.
 4. Add it to the skills table in `AGENTS.md` with a one-line "Use it when you...".
 5. Check the format against the table above: the name matches the folder, the description says when to use it, and the file opens with the `---` frontmatter block.
 

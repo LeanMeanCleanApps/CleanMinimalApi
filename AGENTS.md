@@ -9,7 +9,7 @@ This file is the map. The detail lives in the skills, so read the one that match
 ## How you work
 
 1. **Understand the order.** Restate the task in a sentence. If it can be read two ways, pick the likely one and say which.
-2. **Find the recipe.** Look up the matching skill in the Skills table below and follow it. Most tasks need two or three: a change to a use case usually means `add-a-use-case`, `validation`, `test-design`, `unit-tests` and the house style.
+2. **Find the recipe.** Look up the matching skill in the Skills table below and follow it. Most tasks need two or three: a change to a use case usually means `add-a-use-case`, `validation` and `testing`.
 3. **Agree the plan.** Say what you'll change and in which files before you start on anything bigger than a few lines. For anything bigger than one sitting, follow `planning-and-handoff` before you write any code.
 4. **Make the change.** Copy the patterns already in the code. When the code and a skill disagree, stop and say so; don't guess which one is right.
 5. **Prove it.** Run the commands below. Check coverage when you added code.
@@ -44,7 +44,7 @@ dotnet format --verify-no-changes              # style, whitespace and usings
 dotnet run --project ./src/Presentation        # the API at http://localhost:7310/scalar
 ```
 
-The `coverage` skill has the command that checks the 95% line coverage gate locally.
+The `testing` skill has the command that checks the 95% line coverage gate locally.
 
 ## Where we track work
 
@@ -105,18 +105,14 @@ Each skill is a folder in `.agents/skills` with a `SKILL.md`. If your tool doesn
 | `cancellation` | Pass a cancellation token anywhere |
 | `time-provider` | Need the current date or time |
 | `configuration-and-environments` | Add a setting or work with environments |
-| `serilog` | Log something or change log settings |
-| `telemetry` | Add a span or metric, or change where traces, metrics and logs go |
+| `logging-and-telemetry` | Log something, add a span or metric, or change where logs and traces go |
 | `health-checks` | Change what liveness or readiness checks |
 | `optional-token-auth` | Protect an endpoint or change authentication |
 | `xml-docs-and-openapi` | Document a public type, endpoint or model |
 | `csharp-house-style` | Write any C# |
 | `packages-and-dependencies` | Add, update or remove a package |
 | `docker-and-compose` | Change the Dockerfile or compose file |
-| `test-design` | Decide which tests a change needs |
-| `unit-tests` | Test a handler, validator or endpoint |
-| `integration-tests` | Test the repository or a real HTTP request |
-| `coverage` | Check or fix line coverage |
+| `testing` | Write, review or fix any test, or check line coverage |
 | `ci-for-your-solution` | Add a check to CI, or move it to another CI system |
 | `writing-a-skill` | Add or change a skill, or build a feature with a new pattern |
 | `planning-and-handoff` | Start work bigger than one sitting, or stop with work still open |
@@ -150,7 +146,7 @@ These are for working on the template repository itself, and they aren't include
 
 - [ ] The matching skill was followed, or updated in the same change if the way we do things changed.
 - [ ] `dotnet build`, `dotnet test` and `dotnet format --verify-no-changes` pass.
-- [ ] New behaviour has tests for every success and failure (`test-design`), and coverage stays at or above 95%.
+- [ ] New behaviour has tests for every success and failure (`testing`), and coverage stays at or above 95%.
 - [ ] A feature that brings a new pattern has a skill for it (`writing-a-skill`).
 - [ ] Public types and endpoints have XML comments.
 - [ ] Docs are updated where behaviour changed.

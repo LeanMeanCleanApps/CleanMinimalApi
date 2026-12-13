@@ -21,14 +21,14 @@ Requests travel from the presentation layer to Application through Mediator (`Me
 
 Every request uses `IRequest<TResponse>`. Mediator also offers `ICommand` and `IQuery` markers; we don't use them, because nothing yet needs a behaviour that applies to only one kind.
 
-Behaviours run in the order they're registered. The first one registered is the outermost, so it runs first on the way in and last on the way out. `LoggingBehaviour` is registered first, so it times and logs everything inside it, validation failures included (`serilog`), and its span wraps the use case (`telemetry`). `ValidationBehaviour` comes next, so invalid requests never reach a handler.
+Behaviours run in the order they're registered. The first one registered is the outermost, so it runs first on the way in and last on the way out. `LoggingBehaviour` is registered first, so it times and logs everything inside it, validation failures included, and its span wraps the use case (`logging-and-telemetry`). `ValidationBehaviour` comes next, so invalid requests never reach a handler.
 
 ## Steps
 
 1. A new use case needs no registration. The generator finds the request and its handler when the solution builds (`add-a-use-case`).
 2. To add a behaviour, create `<Name>Behaviour<TMessage, TResponse>` in `src/Application/Common/Behaviours/`, constrained to `where TMessage : IMessage`, and call `next(message, cancellationToken)` exactly once.
 3. Register it in `AddApplication` with `services.AddScoped(typeof(IPipelineBehavior<,>), typeof(<Name>Behaviour<,>))`, in the position that gives the order you want.
-4. Test the behaviour on its own with a fake `next` delegate (`unit-tests`), including the case where it stops the request.
+4. Test the behaviour on its own with a fake `next` delegate (`testing`), including the case where it stops the request.
 5. Send requests only from the presentation layer, always passing the cancellation token (`cancellation`).
 
 ## Example
