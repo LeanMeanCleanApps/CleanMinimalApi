@@ -28,7 +28,7 @@ Settings that exist today:
 | `Authentication:Authority`, `Authentication:Audience` | Only in a solution created with `--include-auth`: turn on token authentication (`optional-token-auth`). MCP also has `Authentication:Scopes`, published in its protected resource metadata, which starts with the `reviews.write` scope its write tools need. |
 | `Authentication:AllowAnonymous` | Web templates only: let a deployed environment run without authentication on purpose (`security-defaults`). Off by default. |
 | `RateLimiting:PermitLimit`, `RateLimiting:Window` | Web templates, only in a solution created with `--include-rate-limiting`: requests each client IP address may make in each window. `0`, the default, leaves the limiter off (`security-defaults`). |
-| `Serilog:*` | Logging (`serilog`). |
+| `Serilog:*` | Logging (`logging-and-telemetry`). |
 
 ## Steps
 
@@ -36,7 +36,7 @@ Settings that exist today:
 2. Override it only in the environment files that need a different value.
 3. Read a single value with `configuration.GetValue<T>("Section:Key")`; read a group into a settings class with a `SectionName` constant and a `FromConfiguration(IConfiguration)` method, like `AuthenticationSettings` in a solution with authentication.
 4. Document the key in `docs/RUN.md` if someone running the app might change it.
-5. Tests override settings in memory (`integration-tests`), never by editing the JSON.
+5. Tests override settings in memory (`testing`), never by editing the JSON.
 
 ## Don't
 

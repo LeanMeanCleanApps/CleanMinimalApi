@@ -25,7 +25,7 @@ One repository, `EntityFrameworkMovieReviewsRepository` in `src/Infrastructure/D
    - Don't check first. The handler turns `null` or `false` into `NotFoundException` (`errors-and-exceptions`).
    - New rows get a version 7 GUID from `Version7GuidValueGenerator`, set up for every model in `EntityConfiguration<T>`. Each model needs its own configuration class, even an empty one, or it gets random GUIDs.
 5. Text search uses `EF.Functions.Like` with the `ContainsPattern` helper, which escapes `%`, `_` and `\`.
-6. Add repository tests (`integration-tests`).
+6. Add repository tests (`testing`).
 
 ## Example
 

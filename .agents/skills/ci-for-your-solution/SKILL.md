@@ -38,7 +38,7 @@ The **Set up CI** guide for your template on the [Lean Mean Clean Apps docs site
 
 ## Coverage
 
-Coverlet merges every test project into one report, so the gate checks the merged total once, at the end. A per-project Coverlet threshold would judge each project on a partly merged report. Keep the settings in `ci.yml` in step with `coverage`.
+Coverlet merges every test project into one report, so the gate checks the merged total once, at the end. A per-project Coverlet threshold would judge each project on a partly merged report. Keep the settings in `ci.yml` in step with `testing`.
 
 ``` yaml
 - run: >-
@@ -56,7 +56,7 @@ Coverlet merges every test project into one report, so the gate checks the merge
 
 - Copy the template-only jobs from the Build Pipeline: packing and verifying the template, Release Check and Publish.
 - Make a check depend on a secret, a paid service or an account to pass on a pull request, unless the engineer has agreed to it.
-- Lower the coverage threshold or skip a test to get a run green. Fix the cause (`coverage`, `test-design`).
+- Lower the coverage threshold or skip a test to get a run green. Fix the cause (`testing`).
 - Run different commands in the pipeline from the ones in `AGENTS.md`. If one has to change, change both.
 - Set up the CI system, runners, Advanced Security or branch rules yourself. Write the pipeline and say what the engineer needs to switch on.
 
