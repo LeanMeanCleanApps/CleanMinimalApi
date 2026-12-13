@@ -303,6 +303,7 @@ jobs:
             dotnet new "$SHORT_NAME" --name "$1" --output "$1" "${@:2}"
             clean "$1" includeAuth
             clean "$1" includeRateLimiting
+            clean "$1" templateKey
             clean "$1" "$SOURCE_NAME"
             test ! -e "$1/icon.png"
             test -f "$1/README.md"

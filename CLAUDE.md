@@ -31,7 +31,7 @@ Claude Code loads skills from `.claude/skills`, and ours live in `.agents/skills
 | `writing-a-skill` | Add or change a skill, or build a feature with a new pattern |
 | `planning-and-handoff` | Start work bigger than one sitting, or stop with work still open |
 
-These are for this Minimal API's presentation layer. The other templates have their own, with the same names where the job is the same:
+These are for this Minimal API's presentation layer:
 
 | Skill | Use it when you |
 | --- | --- |

@@ -184,6 +184,13 @@
         ]
       }
     },
+    "templateKey": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "minimalapi"
+      }
+    },
     "HostIdentifier": {
       "type": "bind",
       "binding": "host:HostIdentifier"
