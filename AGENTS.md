@@ -52,10 +52,10 @@ Not set. Replace this line with where your team plans work, such as a GitHub pro
 
 ## Rules that fail a change
 
-- The build has zero warnings. `TreatWarningsAsErrors`, `latest-recommended` analysers and `.editorconfig` style are all enforced by the build, and so are `_ =` for unused results and no `DateTime.Now` or `DateTime.UtcNow` in `src`.
-- Line coverage stays at or above 95%.
-- Dependencies point inwards: Presentation and Infrastructure depend on Application, never the other way. See `clean-architecture-layers`.
-- Package versions live in `Directory.Packages.props`, never in a project file.
+- The build has zero warnings. `TreatWarningsAsErrors`, the `10.0-recommended` analysers with every rule that's on by default raised to an error, and `.editorconfig` style are all enforced by the build, and so are `_ =` for unused results and no `DateTime.Now` or `DateTime.UtcNow` in `src`.
+- Line coverage stays at or above 95%. CI checks it; the `testing` skill has the command to check it yourself.
+- Dependencies point inwards: Presentation and Infrastructure depend on Application, never the other way. A test in `Application.Tests.Unit` fails if Application references EF Core, ASP.NET Core, Infrastructure or Presentation. See `clean-architecture-layers`.
+- Package versions live in `Directory.Packages.props`, never in a project file. Restore fails if a project file names a version.
 
 ## Never
 
@@ -98,5 +98,5 @@ Good places to start: `clean-architecture-layers` to decide where code goes, `ad
 - [ ] `dotnet build`, `dotnet test` and `dotnet format --verify-no-changes` pass.
 - [ ] New behaviour has tests for every success and failure (`testing`), and coverage stays at or above 95%.
 - [ ] A feature that brings a new pattern has a skill for it (`writing-a-skill`).
-- [ ] Public types and endpoints have XML comments.
+- [ ] Requests, entities and public Presentation members have XML comments (`xml-docs-and-openapi`). The build doesn't check this, so review does.
 - [ ] Docs are updated where behaviour changed.

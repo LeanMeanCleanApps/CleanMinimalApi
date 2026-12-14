@@ -414,8 +414,13 @@ dotnet_naming_rule.parameters_rule.severity             = warning
 # Custom Settings
 ##########################################
 
+# Test names use underscores, such as Handle_ShouldValidate_Errors.
+[tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
-dotnet_diagnostic.IDE0161.severity = none
+
+# EF Core writes the migrations, so analysers and style rules leave them alone.
+[**/Migrations/*.cs]
+generated_code = true
 
 ##########################################
 # License

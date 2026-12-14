@@ -9,7 +9,7 @@ metadata:
 
 ## The rule
 
-`.editorconfig` holds the style and the build enforces it (`EnforceCodeStyleInBuild`, `AnalysisLevel` `latest-recommended`, `TreatWarningsAsErrors`, all in `Directory.Build.props`). If the build is clean and `dotnet format --verify-no-changes` passes, the style is right. These are the parts that differ from most .NET code, so they're the ones people trip on. All of them fail the build except `#region`, which is style the build can't check.
+`.editorconfig` holds the style and the build enforces it (`EnforceCodeStyleInBuild`, `AnalysisLevel` `10.0-recommended`, `TreatWarningsAsErrors`, all in `Directory.Build.props`). `.editorconfig` also raises every rule that's on by default to a warning, so a suggestion that's only a hint in most codebases fails the build here. If the build is clean and `dotnet format --verify-no-changes` passes, the style is right. These are the parts that differ from most .NET code, so they're the ones people trip on. All of them fail the build except `#region`, which is style the build can't check.
 
 | Rule | Looks like |
 | --- | --- |
@@ -17,6 +17,8 @@ metadata:
 | Qualify members with `this.` | `this.context.Reviews`, `this.RuleFor(...)` |
 | Discard unused results with `_ =` (IDE0058) | `_ = services.AddScoped<...>();`, `_ = result.ShouldNotBeNull();` |
 | `var` everywhere | `var result = ...` |
+| Target-typed `new()` when the type is already written (IDE0090) | `private readonly Lock gate = new();` |
+| Culture named on parsing and formatting (CA1305) | `int.Parse(value, CultureInfo.InvariantCulture)` |
 | Braces on every `if`, Allman style | opening brace on its own line |
 | Block bodies for methods and constructors | no `=> expression` methods |
 | Primary constructors for injected services | `public class XHandler(IRepo repository)` |

@@ -9,7 +9,7 @@ metadata:
 
 ## The rule
 
-Three projects, and dependencies only point inwards. Application knows nothing about the database, HTTP or any framework. Infrastructure implements the interfaces Application declares. Presentation wires everything together and turns use cases into endpoints.
+Three projects, and dependencies only point inwards. Application knows nothing about the database, HTTP or any framework, and `DependencyRuleTests` in `Application.Tests.Unit` fails if it references EF Core, ASP.NET Core, Infrastructure or Presentation. Infrastructure implements the interfaces Application declares. Presentation wires everything together and turns use cases into endpoints.
 
 ```
 Presentation ──► Application ◄── Infrastructure
@@ -53,5 +53,5 @@ public class GetMoviesHandler(IMoviesRepository repository) : IRequestHandler<Ge
 
 ``` bash
 dotnet build
-grep -rn "EntityFrameworkCore\|AspNetCore" src/Application --include=*.cs --include=*.csproj   # expect nothing
+dotnet test tests/Application.Tests.Unit --filter DependencyRuleTests
 ```
