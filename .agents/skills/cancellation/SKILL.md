@@ -21,7 +21,7 @@ Every async call that can be cancelled is given the token of the request that st
 
 1. Add `CancellationToken cancellationToken` as the last parameter of any new async method.
 2. Pass it to `sender.Send(request, cancellationToken)`, to every repository call, and to every EF Core method (`ToListAsync`, `CountAsync`, `ExecuteUpdateAsync`, `SaveChangesAsync`).
-3. In tests, create a real token and assert it's the one that reached the mock (`unit-tests`).
+3. In tests, create a real token and assert it's the one that reached the mock (`testing`).
 
 ## Example
 

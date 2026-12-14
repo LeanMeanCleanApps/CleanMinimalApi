@@ -21,7 +21,7 @@ Validators are found by `AddValidatorsFromAssembly` in `src/Application/Dependen
 2. Add one `RuleFor` per property, each discarded with `_ =` and qualified with `this.`.
 3. Write the message for a person reading an API error: what's wrong and what's allowed. End with a full stop.
 4. Paged queries use the shared extensions in `src/Application/Common/Paging/PagingValidatorExtensions.cs`: `ValidOffset()`, `ValidLimit()`, `ValidSearchTerm()`.
-5. Test every rule (`unit-tests`, `test-design`): one valid case, one failing case per rule, and both sides of every boundary in a `[Theory]`.
+5. Test every rule (`testing`): one valid case, one failing case per rule, and both sides of every boundary in a `[Theory]`.
 
 ## Example
 

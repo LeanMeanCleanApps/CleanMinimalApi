@@ -41,7 +41,7 @@ A copy made with GitHub's "Use this template" gets this workflow with no secrets
 ## Steps
 
 1. Read the Summary comment first; it names the unhappy check and links to its details.
-2. Reproduce locally where you can (every command finds the `.slnx` in the root on its own): `dotnet format --verify-no-changes`, `dotnet build`, `dotnet test`, the coverage command in `coverage`, `docker build . --target run`.
+2. Reproduce locally where you can (every command finds the `.slnx` in the root on its own): `dotnet format --verify-no-changes`, `dotnet build`, `dotnet test`, the coverage command in `testing`, `docker build . --target run`.
 3. Fix the cause in the code. For security findings, see `security-findings`.
 4. Changing the workflow itself: keep each tool as an off-the-shelf action (`.github/actions/pipeline-report` is the only one of our own), keep the job names (they're the required check names), and keep everything working in someone else's copy of the template with no secrets or setup. A new job needs `changes` in its `needs` and a condition on `needs.changes.outputs.code` or `package`, written as `!= 'false'` so an empty output means run.
 
