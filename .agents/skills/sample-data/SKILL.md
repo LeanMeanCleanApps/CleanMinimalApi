@@ -1,6 +1,6 @@
 ---
 name: sample-data
-description: How the sample data is seeded with Bogus behind the Database:SeedSampleData setting, and how tests get their own fixed data. Use when changing seed data, adding a column that needs sample values, or writing tests that depend on known data.
+description: "Use when changing the Bogus seed data, adding a column that needs sample values, or writing tests that rely on known rows."
 metadata:
   scope: shared
 ---
@@ -16,7 +16,11 @@ There are two kinds of data, and they never mix.
 | Sample data | `src/Infrastructure/Databases/MovieReviews/Extensions/MovieReviewsDbContextExtensions.cs` (`AddData`) | Local runs, Docker and the presentation integration tests | 15 authors, 50 movies, 150 reviews from Bogus with a fixed seed |
 | Test data | `tests/Infrastructure.Tests.Integration/Databases/MovieReviews/Extensions/MovieReviewsCollectionData.cs` (`AddTestData`) | Repository tests | A handful of hand-written rows named "One", "Two", "Three" so assertions can find them |
 
+<!--#if (lambda) -->
 Sample data is only added when `Database:SeedSampleData` is `true` (on in `appsettings.Development.json` and `appsettings.docker.json`, off in `appsettings.json`; Lambda turns it on only in `docker-compose.yml`) and the database is empty. A deployed copy never starts with fake data.
+<!--#else -->
+Sample data is only added when `Database:SeedSampleData` is `true` (on in `appsettings.Development.json` and `appsettings.docker.json`, off in `appsettings.json`) and the database is empty. A deployed copy never starts with fake data.
+<!--#endif -->
 
 ## Steps
 

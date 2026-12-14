@@ -1,6 +1,6 @@
 ---
 name: optional-token-auth
-description: How optional JWT bearer authentication works - left out unless the solution was created with --include-auth, every endpoint asks for authorization, the scope a write needs, the few that stay anonymous, and how to add it later. Use when protecting a new endpoint, asking for a scope, making one public, adding authentication to a solution without it, or changing authentication settings.
+description: "Use when protecting an endpoint, changing authentication or scopes, or adding JWT bearer auth to a solution made without it."
 metadata:
   scope: shared
 ---
@@ -9,11 +9,25 @@ metadata:
 
 ## The rule
 
+<!--#if (mcp) -->
 Authentication is a choice made when the solution is created. With `--include-auth`, `--authority` and `--audience`, every request needs a valid JWT bearer token from that authority (an OAuth access token in the MCP server), and those options fill in `Authentication:Authority` and `Authentication:Audience`. Without `--include-auth` there's no authentication code at all: no settings, no package, no policy and nothing asking for authorization. If `AuthenticationSettings` isn't in the solution, it was created without `--include-auth`; see "Adding it later".
+<!--#else -->
+Authentication is a choice made when the solution is created. With `--include-auth`, `--authority` and `--audience`, every request needs a valid JWT bearer token from that authority, and those options fill in `Authentication:Authority` and `Authentication:Audience`. Without `--include-auth` there's no authentication code at all: no settings, no package, no policy and nothing asking for authorization. If `AuthenticationSettings` isn't in the solution, it was created without `--include-auth`; see "Adding it later".
+<!--#endif -->
 
-With `--include-auth`, endpoints always ask for authorization. An empty `Authentication:Authority` still runs everything open, because the default policy then lets every request through, which is how the tests run unless they set an authority. Only health checks and the API reference (where a template has them) are anonymous. The version endpoint is protected like everything else; telemetry carries `service.version` for anyone who needs to know what's deployed. The Lambda template has no token authentication; API Gateway or the caller's IAM role does that job.
+With `--include-auth`, endpoints always ask for authorization. An empty `Authentication:Authority` still runs everything open, because the default policy then lets every request through, which is how the tests run unless they set an authority. Only health checks and the API reference (where a template has them) are anonymous. The version endpoint is protected like everything else; telemetry carries `service.version` for anyone who needs to know what's deployed.
 
-A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, through the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. A policy is named after the scope it needs, and `HasScope` finds the scope whether the token carries one `scope` claim with spaces in it, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID sends. A token without the scope is refused: `403` from the REST APIs, an `AUTH_NOT_AUTHORIZED` error in GraphQL, and in the MCP server the two tools that write aren't listed and can't be called. With no authority the policy lets every request through, like the default one.
+<!--#if (lambda) -->
+The Lambda template has no token authentication; API Gateway or the caller's IAM role does that job.
+<!--#endif -->
+
+<!--#if (graphql) -->
+A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, through the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. A policy is named after the scope it needs, and `HasScope` finds the scope whether the token carries one `scope` claim with spaces in it, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID sends. A token without the scope is refused with an `AUTH_NOT_AUTHORIZED` error. With no authority the policy lets every request through, like the default one.
+<!--#elseif (mcp) -->
+A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, through the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. A policy is named after the scope it needs, and `HasScope` finds the scope whether the token carries one `scope` claim with spaces in it, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID sends. A token without the scope is refused: the two tools that write aren't listed and can't be called. With no authority the policy lets every request through, like the default one.
+<!--#else -->
+A valid token is enough to read. Creating, changing or deleting a review also needs the `reviews.write` scope, through the `AuthorizationPolicies.WriteReviews` policy in `src/Presentation/Authentication/`. A policy is named after the scope it needs, and `HasScope` finds the scope whether the token carries one `scope` claim with spaces in it, one `scope` claim per scope, or the `scp` claim Microsoft Entra ID sends. A token without the scope is refused with `403`. With no authority the policy lets every request through, like the default one.
+<!--#endif -->
 
 The scope says a caller may change reviews, not which ones. Anyone with it can change any review, so checking who owns a review is yours to add once your data has owners.
 
@@ -28,12 +42,16 @@ Open is only fine on a developer's machine. In the web templates, with or withou
 1. In a solution with authentication, a new endpoint or group gets `.RequireAuthorization()` (or the presentation layer's equivalent). That's the default; don't skip it. Without it there's nothing to call.
 2. Anything that changes data also asks for a scope. Use `AuthorizationPolicies.WriteReviews`, or for a new scope add a constant beside it and register its policy next to that one in startup, in both branches, so it stays open with no authority.
 3. Only make something anonymous if it has to work without a token: health and the API reference. Say why in a comment.
+<!--#if (mcp) -->
 4. When authentication is on, the template tells clients how to get a token: a bearer scheme in the OpenAPI document where a template has one, and the protected resource metadata in MCP, which lists the scopes in `Authentication:Scopes`.
+<!--#else -->
+4. When authentication is on, the template tells clients how to get a token: a bearer scheme in the OpenAPI document.
+<!--#endif -->
 5. Test both modes: one test with no authority (anonymous works), one with an authority and no token (401). A write gets two more: a token without the scope is refused, and a token with it gets through.
 
 ## Adding it later
 
-A solution created without `--include-auth` can have it added by hand. The quickest way to see every line is to create a second solution with the same name and `--include-auth --authority https://login.example.com`, then diff the two. The difference is the authentication package reference in the Presentation project, the `Authentication` folder and its settings section in `appsettings.json`, the authentication regions in startup, the anonymous health checks, the call that asks every endpoint or group for authorization, the scope policy on the review writes, the OpenAPI or MCP metadata that tells clients how to get a token, and the authentication tests. Copy all of it, including the tests, so coverage stays at 95%.
+A solution created without `--include-auth` can have it added by hand. The quickest way to see every line is to create a second solution with the same name and `--include-auth --authority https://login.example.com`, then diff the two. The difference is the authentication package reference in the Presentation project, the `Authentication` folder and its settings section in `appsettings.json`, the authentication regions in startup, the anonymous health checks, the call that asks every endpoint or group for authorization, the scope policy on the review writes, the metadata that tells clients how to get a token, and the authentication tests. Copy all of it, including the tests, so coverage stays at 95%.
 
 ## Don't
 

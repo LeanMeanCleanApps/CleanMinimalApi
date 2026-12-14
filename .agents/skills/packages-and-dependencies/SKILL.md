@@ -1,6 +1,6 @@
 ---
 name: packages-and-dependencies
-description: How NuGet packages are managed with Central Package Management and a monthly update, and which packages are not allowed. Use when adding, updating or removing a package.
+description: "Use when adding, updating or removing a NuGet package: Central Package Management, the monthly update and the licences we refuse."
 metadata:
   scope: shared
 ---

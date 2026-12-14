@@ -1,6 +1,6 @@
 ---
 name: mapping-with-mapperly
-description: How database models map to Application entities with the Mapperly source generator, including ignored members and RMG warnings. Use when adding a property to a model or entity, or adding a new mapping.
+description: "Use when adding a property to a database model or entity, or a new Mapperly mapping between them."
 metadata:
   scope: shared
 ---

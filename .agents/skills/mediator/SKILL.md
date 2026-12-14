@@ -1,6 +1,6 @@
 ---
 name: mediator
-description: How source-generated Mediator carries requests from the presentation layer to Application handlers - registration and lifetime, IRequest and IRequestHandler, ValueTask, pipeline behaviours and their order, and why it isn't MediatR. Use when adding or changing a pipeline behaviour, sending a request, or when a handler isn't found.
+description: "Use when adding a pipeline behaviour or changing how requests reach handlers through source-generated Mediator."
 metadata:
   scope: shared
 ---

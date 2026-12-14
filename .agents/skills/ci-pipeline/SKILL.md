@@ -1,6 +1,6 @@
 ---
 name: ci-pipeline
-description: The Build Pipeline workflow - its jobs, the six required checks, which of them a change runs, the Summary comment, the monthly schedules, and how to fix a failing check without weakening it. Use when a check fails, when changing .github/workflows, or when explaining what CI does.
+description: "Use when a Build Pipeline check fails or you change .github/workflows, without weakening any required check."
 metadata:
   scope: repository
 ---

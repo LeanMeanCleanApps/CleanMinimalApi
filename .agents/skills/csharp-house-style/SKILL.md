@@ -1,6 +1,6 @@
 ---
 name: csharp-house-style
-description: The house C# style enforced by .editorconfig and the build - this. qualification, usings inside file-scoped namespaces, discards, regions, primary constructors, nullable and naming. Use whenever writing or reviewing C# in this solution.
+description: "Use when a build style error needs explaining, or for the C# conventions the build can't enforce, such as naming and #region."
 metadata:
   scope: shared
 ---

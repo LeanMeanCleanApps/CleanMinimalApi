@@ -1,6 +1,6 @@
 ---
 name: errors-and-exceptions
-description: How Application reports not found and invalid input with exceptions, and how the presentation layer turns them into responses. Use when a use case can fail, when adding a new error case, or when changing how errors reach the caller.
+description: "Use when a use case can fail: reporting not found or invalid input with exceptions, and how each becomes a response."
 metadata:
   scope: shared
 ---

@@ -1,6 +1,6 @@
 ---
 name: planning-and-handoff
-description: How to agree a plan for work that spans several files, layers or sittings, and how to leave a handoff when you stop. Use when work is bigger than one sitting, or when you stop with work still open.
+description: "Use when work spans several files, layers or sittings and needs a plan first, or when you stop with work still open."
 metadata:
   scope: shared
 ---

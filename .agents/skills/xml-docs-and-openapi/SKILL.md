@@ -1,6 +1,6 @@
 ---
 name: xml-docs-and-openapi
-description: How XML documentation comments on requests, entities and presentation members become the API documentation (OpenAPI and Scalar, GraphQL descriptions, MCP tool descriptions), and the generator gotchas. Use when adding or changing a public type, property, endpoint or request model.
+description: "Use when adding or changing a public type, property, endpoint or request model, so its XML comments become the API documentation."
 metadata:
   scope: shared
 ---
@@ -15,7 +15,7 @@ Where the comments end up:
 
 | Comment on | Shows up as |
 | --- | --- |
-| Application request properties and entity record `<param>` tags | Schema and field descriptions (OpenAPI, GraphQL) |
+| Application request properties and entity record `<param>` tags | Schema and field descriptions |
 | Endpoint or tool `<summary>`, `<remarks>`, `<param>`, `<response>` | Operation summary, description, parameter text and response codes |
 | Request model `<example>` | The example value in the API reference |
 

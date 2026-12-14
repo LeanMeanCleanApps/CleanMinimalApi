@@ -1,6 +1,6 @@
 ---
 name: logging-and-telemetry
-description: How this solution logs with Serilog and sends traces, metrics and logs with OpenTelemetry over OTLP - source-generated log messages, levels, the span every use case gets, and the collector and Aspire dashboard in Docker Compose. Use when adding a log line, span, metric or tag, changing log levels or where telemetry goes, or reading logs and traces locally.
+description: "Use when adding a log line, span, metric or tag, changing log levels or where telemetry goes, or reading logs and traces locally."
 metadata:
   scope: shared
 ---
@@ -13,9 +13,9 @@ Serilog writes the logs; OpenTelemetry carries traces, metrics and logs out over
 
 Traces and metrics are always collected; they're exported, with the logs, only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The app sends to an OpenTelemetry Collector (`otel-collector.yaml`), never straight to a backend, and the collector decides where things go.
 
-Every use case is already covered: `LoggingBehaviour` (`src/Application/Common/Behaviours/LoggingBehaviour.cs`) logs it at `Information` with its time, and starts a span named after the request with an `application.request.outcome` tag. Requests, GraphQL operations, MCP tool calls, Lambda invocations and EF Core queries are recorded by their own instrumentation. An unexpected exception is logged once, by the class that turns it into a response.
+Every use case is already covered: `LoggingBehaviour` (`src/Application/Common/Behaviours/LoggingBehaviour.cs`) logs it at `Information` with its time, and starts a span named after the request with an `application.request.outcome` tag. Requests and EF Core queries are recorded by their own instrumentation. An unexpected exception is logged once, by the class that turns it into a response.
 
-Sinks per environment, levels, the properties on every event, what each template instruments, the Lambda differences and the watch list of signals that aren't stable yet are in `references/settings.md`. Read it when you change configuration, not for a new log line or span.
+Sinks per environment, levels, the properties on every event, what the presentation layer instruments and the watch list of signals that aren't stable yet are in `references/settings.md`. Read it when you change configuration, not for a new log line or span.
 
 ## Steps
 

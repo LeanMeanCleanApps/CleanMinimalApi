@@ -1,6 +1,6 @@
 ---
 name: cancellation
-description: How cancellation tokens flow from the caller through Mediator, handlers and repositories to EF Core, and how tests prove they are passed on. Use when writing any async method, endpoint, handler or repository call.
+description: "Use when writing any async method, so the caller's cancellation token reaches every handler, repository and EF Core call."
 metadata:
   scope: shared
 ---
@@ -13,7 +13,11 @@ Every async call that can be cancelled is given the token of the request that st
 
 | Layer | Where the token comes from |
 | --- | --- |
+<!--#if (lambda) -->
 | Presentation | The framework: an endpoint or tool parameter, `HttpContext.RequestAborted`, or (in Lambda) a source built from `context.RemainingTime` |
+<!--#else -->
+| Presentation | The framework: an endpoint or tool parameter, or `HttpContext.RequestAborted` |
+<!--#endif -->
 | Application | `Handle(request, cancellationToken)` |
 | Infrastructure | The last parameter of every repository method, passed to every EF Core `...Async` call |
 
