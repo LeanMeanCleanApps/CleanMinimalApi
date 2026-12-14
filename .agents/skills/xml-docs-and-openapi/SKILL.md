@@ -9,7 +9,7 @@ metadata:
 
 ## The rule
 
-The API documentation is generated from XML comments, so the comments are the documentation. `GenerateDocumentationFile` is on for every project. Missing comments (CS1591) aren't build errors, but every request, entity and public presentation member has them anyway.
+The API documentation is generated from XML comments, so the comments are the documentation. `GenerateDocumentationFile` is on for every project. Missing comments (CS1591) aren't build errors, so review checks that every request, entity and public presentation member has them.
 
 Where the comments end up:
 

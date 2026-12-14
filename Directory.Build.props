@@ -7,12 +7,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
   <PropertyGroup>
-    <!-- The .editorconfig rules and the recommended analyzers are checked on every build, and any warning fails it. -->
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!--
+      The .editorconfig rules and the recommended analyzers are checked on every build, and any warning fails it.
+      .editorconfig raises every rule that's on by default to a warning, so suggestions fail the build too.
+      AnalysisLevel names the .NET version so a newer SDK can't add rules to a build that passed. Move it with TargetFramework.
+    -->
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Needed for IDE0005 (unused usings) to be reported. Missing XML comments aren't errors. -->
