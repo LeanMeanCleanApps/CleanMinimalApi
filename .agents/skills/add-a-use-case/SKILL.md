@@ -31,45 +31,17 @@ src/Application/<Feature>/
 
 ## Example
 
-```csharp
-// src/Application/Movies/Queries/GetMovies/GetMoviesQuery.cs
-/// <summary>
-/// Lists movies one page at a time, optionally only those whose title contains a search term.
-/// </summary>
-public class GetMoviesQuery : IRequest<Page<MovieSummary>>
-{
-    /// <summary>The words to look for in the title, ignoring case. Leave empty to list every movie.</summary>
-    public string? Query { get; init; }
+Copy the slice that does the same kind of job, then rename it:
 
-    /// <summary>The number of results to skip, 0 for the first page.</summary>
-    public int Offset { get; init; }
+| Job | Copy the folder |
+| --- | --- |
+| A list with paging and search | `src/Application/Movies/Queries/GetMovies/` |
+| One item by id, not found when it's missing | `src/Application/Reviews/Queries/GetReviewById/` |
+| A create that checks other records exist | `src/Application/Reviews/Commands/CreateReview/` |
+| An update | `src/Application/Reviews/Commands/UpdateReview/` |
+| A delete | `src/Application/Reviews/Commands/DeleteReview/` |
 
-    /// <summary>The largest number of results to return, from 1 to 50.</summary>
-    public int Limit { get; init; } = Paging.DefaultLimit;
-}
-```
-
-```csharp
-// src/Application/Movies/Queries/GetMovies/GetMoviesHandler.cs
-public class GetMoviesHandler(IMoviesRepository repository) : IRequestHandler<GetMoviesQuery, Page<MovieSummary>>
-{
-    public async ValueTask<Page<MovieSummary>> Handle(GetMoviesQuery request, CancellationToken cancellationToken)
-    {
-        return await repository.GetMovies(request.Query, new PageRequest(request.Offset, request.Limit), cancellationToken);
-    }
-}
-```
-
-A by-id query fetches and throws when nothing comes back:
-
-```csharp
-// src/Application/Reviews/Queries/GetReviewById/GetReviewByIdHandler.cs
-var result = await repository.GetReviewById(request.Id, cancellationToken);
-
-NotFoundException.ThrowIfNull(result, EntityType.Review);
-
-return result;
-```
+Their tests are at the same path under `tests/Application.Tests.Unit/`. The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

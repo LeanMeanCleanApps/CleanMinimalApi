@@ -21,12 +21,12 @@ Frontmatter:
 | `description` | What it covers, then "Use when..." with the situations that should load it. At most 1,024 characters |
 | `metadata.scope` | `shared` (the same in every Lean Mean Clean Apps template), `presentation` (this presentation layer only), or, in the template repositories only, `repository` and `maintainer`. Skills you add for your own features can use `shared` |
 
-The body uses the same sections every time: **The rule**, **Steps**, **Example** (real code with its path), **Don't** (mistakes we've actually made), **Check** (commands that prove it). Keep it under 500 lines; move long material into a `references/` folder beside `SKILL.md`.
+The body uses the same sections every time: **The rule**, **Steps**, **Example** (the pattern in a sentence, then the path of a real file that shows it), **Don't** (mistakes we've actually made), **Check** (commands that prove it). Keep it under 500 lines; move long material into a `references/` folder beside `SKILL.md`.
 
 ## Steps
 
 1. Look for an existing skill first; extend it rather than adding a near-duplicate.
-2. Write the skill from the code as it is. Copy examples from real files and give their paths.
+2. Write the skill from the code as it is. Point at real files by path instead of pasting them. Add a snippet only when no single file shows the point, and keep it to 10 lines or fewer.
 3. Point to related skills by name in backticks (`unit-tests`) instead of repeating them.
 4. Add it to the skills table in `AGENTS.md` with a one-line "Use it when you...".
 5. Check the format against the table above: the name matches the folder, the description says when to use it, and the file opens with the `---` frontmatter block.
@@ -35,6 +35,7 @@ The body uses the same sections every time: **The rule**, **Steps**, **Example**
 
 - Write a skill for a plan or a pattern the code doesn't follow yet.
 - Cite decisions, tickets or dates. The skill is the current answer, not its history.
+- Paste a whole class or test into a skill. It goes stale the day the file changes.
 - Put jokes in a skill.
 - Give a skill a vague description; the description is what makes an agent load it.
 - Leave a skill describing code that has changed. Fix the skill or the code in the same change.
@@ -44,4 +45,5 @@ The body uses the same sections every time: **The rule**, **Steps**, **Example**
 ``` bash
 head -6 .agents/skills/<name>/SKILL.md   # name, description and scope are there
 wc -l .agents/skills/<name>/SKILL.md     # under 500 lines
+grep -o '`[a-z][^`]*/[^`]*\.[a-z]*`' .agents/skills/<name>/SKILL.md   # every path it names exists
 ```

@@ -29,17 +29,10 @@ Where the comments end up:
 
 ## Example
 
-```csharp
-// src/Application/Movies/Entities/MovieSummary.cs
-/// <summary>
-/// A movie in a list, with how many reviews it has and their average star rating instead of the reviews themselves.
-/// </summary>
-/// <param name="Id">The unique identifier of the movie.</param>
-/// <param name="Title">The title of the movie.</param>
-/// <param name="ReviewCount">The number of reviews written about the movie.</param>
-/// <param name="AverageStars">The average star rating to one decimal place, or null when the movie has no reviews.</param>
-public record MovieSummary(Guid Id, string Title, int ReviewCount, double? AverageStars);
-```
+- A record with a summary and a `<param>` per property: `src/Application/Movies/Entities/MovieSummary.cs`.
+- A request with a summary on the class and each property: `src/Application/Movies/Queries/GetMovies/GetMoviesQuery.cs`.
+
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

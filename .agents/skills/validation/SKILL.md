@@ -25,27 +25,11 @@ Validators are found by `AddValidatorsFromAssembly` in `src/Application/Dependen
 
 ## Example
 
-```csharp
-// src/Application/Reviews/Commands/CreateReview/CreateReviewValidator.cs
-public class CreateReviewValidator : AbstractValidator<CreateReviewCommand>
-{
-    public CreateReviewValidator()
-    {
-        _ = this.RuleFor(r => r.AuthorId).NotEqual(Guid.Empty).WithMessage("An author id was not supplied to create the review.");
-        _ = this.RuleFor(r => r.MovieId).NotEqual(Guid.Empty).WithMessage("A movie id was not supplied to create the review.");
-        _ = this.RuleFor(r => r.Stars).InclusiveBetween(1, 5).WithMessage("A star rating must be between 1 and 5.");
-    }
-}
-```
+- A command with its own rules: `src/Application/Reviews/Commands/CreateReview/CreateReviewValidator.cs`.
+- A query that uses the shared rules: `src/Application/Movies/Queries/GetMovies/GetMoviesValidator.cs`, with the rules in `src/Application/Common/Paging/PagingValidatorExtensions.cs`.
+- Their tests: the `*ValidatorTests.cs` beside each handler test in `tests/Application.Tests.Unit/`.
 
-```csharp
-// src/Application/Movies/Queries/GetMovies/GetMoviesValidator.cs
-_ = this.RuleFor(r => r.Query).ValidSearchTerm();
-_ = this.RuleFor(r => r.Offset).ValidOffset();
-_ = this.RuleFor(r => r.Limit).ValidLimit();
-```
-
-A rule shared by several requests becomes an extension method on `IRuleBuilder<T, TProperty>` returning `IRuleBuilderOptions<T, TProperty>`, with its message inside, like the paging ones.
+A rule shared by several requests becomes an extension method on `IRuleBuilder<T, TProperty>` returning `IRuleBuilderOptions<T, TProperty>`, with its message inside, like the paging ones. The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
 ## Don't
 

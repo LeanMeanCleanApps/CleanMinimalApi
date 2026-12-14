@@ -36,23 +36,15 @@ Endpoints live in `src/Presentation/Endpoints/<Feature>Endpoints.cs`, one static
 
 ## Example
 
-```csharp
-// src/Presentation/Endpoints/ReviewEndpoints.cs
-public static async Task<CreatedAtRoute<Entities.Review>> CreateReview(
-    [FromBody] CreateReviewRequest request,
-    [FromServices] ISender sender,
-    CancellationToken cancellationToken)
-{
-    var response = await sender.Send(new Commands.CreateReview.CreateReviewCommand
-    {
-        AuthorId = request.AuthorId,
-        MovieId = request.MovieId,
-        Stars = request.Stars
-    }, cancellationToken);
+Pattern first: an endpoint method takes the request model, `ISender` and the `CancellationToken`, builds the command or query, sends it, and returns a `TypedResults` value. It has no logic of its own.
 
-    return TypedResults.CreatedAtRoute(response, nameof(GetReviewById), new { id = response.Id });
-}
-```
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
+
+| What | Where |
+| --- | --- |
+| A create that returns `201` with a location | `CreateReview` in `src/Presentation/Endpoints/ReviewEndpoints.cs` |
+| A read, an update and a delete | The other methods in the same file |
+| How the endpoints are mapped and grouped | The `Map...Endpoints` method at the top of each file in `src/Presentation/Endpoints` |
 
 ## Don't
 
